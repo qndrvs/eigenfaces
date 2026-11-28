@@ -8,7 +8,13 @@
 
 # Python
 __pycache__/
+.pytest_cache/
 *.pyc
+.venv/
+venv/
 
 # VSCode
 .vscode/
+
+# Database
+code/data/
