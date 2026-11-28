@@ -1,0 +1,1 @@
+"""Eigenfaces: reconocimiento facial con PCA vía SVD, implementado sobre NumPy."""
