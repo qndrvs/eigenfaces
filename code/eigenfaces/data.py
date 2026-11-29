@@ -132,3 +132,46 @@ def load_dataset(root: str | Path, n_people: int = 40, n_per_person: int = 10) -
     # float64 ANTES de cualquier resta, con uint8: 5 - 10 = 251.
     X: np.ndarray = np.stack(images).astype(np.float64)   # Matriz de datos
     return X, np.array(labels, dtype = np.int64), shape
+
+def stratified_split(labels: np.ndarray, n_train: int, rng: np.random.Generator,) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Divide los índices de 'labels' en entrenamiento y prueba de forma estratificada.
+
+    De cada persona elige al azar 'n_train' imágenes para entrenamiento
+    y deja el resto para prueba (sección III.B del paper).
+
+    Parameters
+    ----------
+    labels : np.ndarray
+        Vector con la identidad de cada imagen.
+    n_train : int
+        Número de imágenes por persona destinadas a entrenamiento.
+    rng : np.random.Generator
+        Generador pseudoaleatorio para reproducibilidad.
+
+    Raises
+    ------
+    ValueError
+        `labels` no es un vector.
+        `n_train` no está estrictamente entre 1 y el número de muestras disponibles para alguna persona.
+
+    Returns
+    -------
+    train_idx : np.ndarray
+        Índices de fila seleccionados para entrenamiento.
+    test_idx : np.ndarray
+        Índices de fila seleccionados para prueba.
+    """
+    if labels.ndim != 1: raise ValueError("'labels' debe ser un vector unidimensional.")
+
+    train_idx, test_idx = [], []
+
+    for person in np.unique(labels):
+        idx = np.where(labels == person)[0]
+        if not 0 < n_train < len(idx):  raise ValueError(f"'n_train inválido para {len(idx)} imágenes de la persona {person}: {n_train}")
+        
+        perm = rng.permutation(idx)
+        train_idx.append(perm[:n_train])
+        test_idx.append(perm[n_train:])
+
+    return np.sort(np.concatenate(train_idx)), np.sort(np.concatenate(test_idx))

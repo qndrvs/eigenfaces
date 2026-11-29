@@ -1,10 +1,10 @@
-"""Pruebas de la carga de datos: lector PGM y load_dataset."""
+"""Pruebas de la carga de datos: lector PGM, load_dataset y partición."""
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from eigenfaces.data import load_dataset, read_pgm
+from eigenfaces.data import load_dataset, read_pgm, stratified_split
 
 REAL_DATA = Path(__file__).resolve().parents[1] / "data" / "att_faces"
 
@@ -95,6 +95,33 @@ def test_load_dataset_missing_image(tiny_dataset_dir):
     (tiny_dataset_dir / "s3" / "4.pgm").unlink()
     with pytest.raises(FileNotFoundError, match="s3"):
         load_dataset(tiny_dataset_dir, n_people=5, n_per_person=6)
+
+
+def test_stratified_split_counts_and_disjoint():
+    labels = np.repeat(np.arange(5), 6)
+    train, test = stratified_split(labels, 4, np.random.default_rng(0))
+    assert len(train) == 5 * 4 and len(test) == 5 * 2
+    assert set(train).isdisjoint(set(test))
+    assert set(train) | set(test) == set(range(30))
+    assert np.array_equal(np.bincount(labels[train]), np.full(5, 4))
+    assert np.array_equal(np.bincount(labels[test]), np.full(5, 2))
+    assert np.all(np.diff(train) > 0) and np.all(np.diff(test) > 0)
+
+
+def test_stratified_split_is_reproducible():
+    labels = np.repeat(np.arange(5), 6)
+    a = stratified_split(labels, 3, np.random.default_rng(7))
+    b = stratified_split(labels, 3, np.random.default_rng(7))
+    c = stratified_split(labels, 3, np.random.default_rng(8))
+    assert np.array_equal(a[0], b[0]) and np.array_equal(a[1], b[1])
+    assert not np.array_equal(a[0], c[0])
+
+
+def test_stratified_split_rejects_invalid_n_train():
+    labels = np.repeat(np.arange(3), 6)
+    for bad in (0, 6, 7):
+        with pytest.raises(ValueError):
+            stratified_split(labels, bad, np.random.default_rng(0))
 
 
 @pytest.mark.skipif(not REAL_DATA.is_dir(), reason="La base AT&T no está en code/data/att_faces")
