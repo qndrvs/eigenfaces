@@ -1,0 +1,64 @@
+"""Pruebas de la evaluación: curva, elección de k y una división completa."""
+import numpy as np
+import pytest
+
+from eigenfaces.data import load_dataset
+from eigenfaces.evaluation import accuracy_vs_k, chance_accuracy, choose_k_by_variance, evaluate_split
+
+
+def test_accuracy_vs_k_matches_brute_force():
+    rng = np.random.default_rng(0)
+    train = rng.normal(size=(20, 6))
+    ytr = np.repeat(np.arange(5), 4)
+    test = rng.normal(size=(15, 6))
+    yte = rng.integers(0, 5, size=15)
+    acc = accuracy_vs_k(train, ytr, test, yte)
+    assert acc.shape == (6,)
+    for k in range(1, 7):
+        pred = np.array([ytr[np.argmin(np.linalg.norm(train[:, :k] - t[:k], axis=1))] for t in test])
+        assert acc[k - 1] == pytest.approx(np.mean(pred == yte))
+
+
+def test_chance_and_choose_k():
+    assert chance_accuracy(40) == pytest.approx(0.025)
+    ve = np.array([0.5, 0.8, 0.9, 0.96, 1.0])
+    assert choose_k_by_variance(ve, 0.90) == 3
+    assert choose_k_by_variance(ve, 0.95) == 4
+    assert choose_k_by_variance(ve, 0.99) == 5
+    assert choose_k_by_variance(ve, 1.5) == 5  # ningún k alcanza: se usan todos
+
+
+def test_evaluate_split_on_tiny_dataset(tiny_dataset_dir):
+    X, labels, _ = load_dataset(tiny_dataset_dir, n_people=5, n_per_person=6)
+    res = evaluate_split(X, labels, n_train=3, seed=0)
+    assert res["n_test"] == 15
+    assert res["curve"].shape == (14,)                           # r = N - 1 = 14
+    assert res["ve"][-1] == pytest.approx(1.0)
+    assert res["chance"] == pytest.approx(0.2)
+    assert res["k_tau"][0.90] <= res["k_tau"][0.95] <= res["k_tau"][0.99]
+    for tau, k in res["k_tau"].items():                          # TR(tau) es el valor de la curva en el k de ese umbral
+        assert res["ve"][k - 1] >= tau and (k == 1 or res["ve"][k - 2] < tau)
+        assert res["tr_tau"][tau] == res["curve"][k - 1]
+    assert res["predict_k"] == res["k_tau"][0.95]
+    assert res["curve"].max() >= 0.9 and res["pixel_tr"] >= 0.9  # imágenes sintéticas muy separables
+    assert res["fit_time"] > 0 and res["predict_time"] > 0
+    again = evaluate_split(X, labels, n_train=3, seed=0)
+    assert np.array_equal(res["curve"], again["curve"])          # reproducible con la misma semilla
+
+
+def test_evaluate_split_tau_bookkeeping_on_noisy_data():
+    """Con datos ruidosos la curva varía y los k de cada umbral son distintos: la prueba discrimina."""
+    rng = np.random.default_rng(6)
+    y = np.repeat(np.arange(8), 10)                  # 8 personas x 10 imágenes de 120 píxeles
+    X = rng.normal(size=(8, 120))[y] + rng.normal(size=(80, 120)) * np.linspace(2.5, 0.3, 120)
+    res = evaluate_split(X, y, n_train=5, seed=0)
+    curve, ve, k_tau = res["curve"], res["ve"], res["k_tau"]
+
+    # Condiciones que hacen sensible la prueba (si cambian los datos, se avisa aquí).
+    assert k_tau[0.90] < k_tau[0.95] < k_tau[0.99]
+    assert curve.min() < curve.max() and any(curve[k - 1] != curve[k - 2] for k in k_tau.values())
+
+    for tau, k in k_tau.items():
+        assert ve[k - 1] >= tau and ve[k - 2] < tau  # k es el menor con VE(k) >= tau
+        assert res["tr_tau"][tau] == curve[k - 1]    # y TR(tau) es la curva exactamente en ese k
+    assert res["predict_k"] == k_tau[0.95]           # el tiempo de predicción usa el umbral intermedio
