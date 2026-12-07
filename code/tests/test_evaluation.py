@@ -3,8 +3,7 @@ import numpy as np
 import pytest
 
 from eigenfaces.data import load_dataset
-from eigenfaces.evaluation import accuracy_vs_k, chance_accuracy, choose_k_by_variance, evaluate_split
-
+from eigenfaces.evaluation import (accuracy_vs_k, chance_accuracy, choose_k_by_variance, evaluate_split, repeated_evaluation, summarize)
 
 def test_accuracy_vs_k_matches_brute_force():
     rng = np.random.default_rng(0)
@@ -45,6 +44,28 @@ def test_evaluate_split_on_tiny_dataset(tiny_dataset_dir):
     again = evaluate_split(X, labels, n_train=3, seed=0)
     assert np.array_equal(res["curve"], again["curve"])          # reproducible con la misma semilla
 
+def test_repeated_evaluation_and_summary(tiny_dataset_dir):
+    X, labels, _ = load_dataset(tiny_dataset_dir, n_people=5, n_per_person=6)
+    results = repeated_evaluation(X, labels, n_train=3, repeats=4)
+    assert [r["seed"] for r in results] == [0, 1, 2, 3]
+    s = summarize(results)
+    assert s["curve_mean"].shape == (14,) and s["curve_std"].shape == (14,)
+    assert np.all(s["curve_std"] >= 0)
+    assert 0.0 <= s["pixel_tr"][0] <= 1.0
+    assert set(s["k_tau"]) == {0.90, 0.95, 0.99} and set(s["tr_tau"]) == {0.90, 0.95, 0.99}
+
+
+def test_summarize_uses_sample_std_ddof_1():
+    base = {"n_train": 1, "seed": 0, "n_test": 1, "chance": 0.5, "ve": np.array([0.5, 1.0]),
+            "k_tau": {0.9: 2, 0.95: 2, 0.99: 2}, "fit_time": 1.0, "predict_time": 1.0,
+            "pixel_time": 1.0, "predict_k": 2}
+    values = [0.2, 0.4, 0.9]
+    results = [dict(base, curve=np.array([v, v]), pixel_tr=v, tr_tau={0.9: v, 0.95: v, 0.99: v})
+               for v in values]
+    s = summarize(results)
+    assert s["pixel_tr"][1] == pytest.approx(np.std(values, ddof=1))
+    assert s["tr_tau"][0.95][1] == pytest.approx(np.std(values, ddof=1))
+    assert s["curve_std"][0] == pytest.approx(np.std(values, ddof=1))
 
 def test_evaluate_split_tau_bookkeeping_on_noisy_data():
     """Con datos ruidosos la curva varía y los k de cada umbral son distintos: la prueba discrimina."""
@@ -62,3 +83,4 @@ def test_evaluate_split_tau_bookkeeping_on_noisy_data():
         assert ve[k - 1] >= tau and ve[k - 2] < tau  # k es el menor con VE(k) >= tau
         assert res["tr_tau"][tau] == curve[k - 1]    # y TR(tau) es la curva exactamente en ese k
     assert res["predict_k"] == k_tau[0.95]           # el tiempo de predicción usa el umbral intermedio
+    
