@@ -1,9 +1,10 @@
-"""Pruebas de la evaluación: curva, elección de k y una división completa."""
+"""Pruebas de la evaluación: curva, elección de k, líneas base y repeticiones."""
 import numpy as np
 import pytest
 
 from eigenfaces.data import load_dataset
-from eigenfaces.evaluation import (accuracy_vs_k, chance_accuracy, choose_k_by_variance, evaluate_split, repeated_evaluation, summarize)
+from eigenfaces.evaluation import (accuracy_vs_k, chance_accuracy, choose_k_by_variance, evaluate_split, pixel_nn_accuracy, repeated_evaluation, summarize)
+from eigenfaces.model import Eigenfaces
 
 def test_accuracy_vs_k_matches_brute_force():
     rng = np.random.default_rng(0)
@@ -16,6 +17,14 @@ def test_accuracy_vs_k_matches_brute_force():
     for k in range(1, 7):
         pred = np.array([ytr[np.argmin(np.linalg.norm(train[:, :k] - t[:k], axis=1))] for t in test])
         assert acc[k - 1] == pytest.approx(np.mean(pred == yte))
+
+
+def test_pixel_nn_accuracy_matches_brute_force():
+    rng = np.random.default_rng(1)
+    Xtr, ytr = rng.normal(size=(12, 9)), np.repeat(np.arange(4), 3)
+    Xte, yte = rng.normal(size=(8, 9)), rng.integers(0, 4, size=8)
+    pred = np.array([ytr[np.argmin(np.linalg.norm(Xtr - x, axis=1))] for x in Xte])
+    assert pixel_nn_accuracy(Xtr, ytr, Xte, yte) == pytest.approx(np.mean(pred == yte))
 
 
 def test_chance_and_choose_k():
@@ -44,6 +53,7 @@ def test_evaluate_split_on_tiny_dataset(tiny_dataset_dir):
     again = evaluate_split(X, labels, n_train=3, seed=0)
     assert np.array_equal(res["curve"], again["curve"])          # reproducible con la misma semilla
 
+
 def test_repeated_evaluation_and_summary(tiny_dataset_dir):
     X, labels, _ = load_dataset(tiny_dataset_dir, n_people=5, n_per_person=6)
     results = repeated_evaluation(X, labels, n_train=3, repeats=4)
@@ -53,6 +63,25 @@ def test_repeated_evaluation_and_summary(tiny_dataset_dir):
     assert np.all(s["curve_std"] >= 0)
     assert 0.0 <= s["pixel_tr"][0] <= 1.0
     assert set(s["k_tau"]) == {0.90, 0.95, 0.99} and set(s["tr_tau"]) == {0.90, 0.95, 0.99}
+
+
+def test_full_k_equals_pixel_nearest_neighbour():
+    """A k = r las eigenfaces no pueden superar a los píxeles (Pitágoras).
+
+    Los rostros de entrenamiento centrados están en el subespacio de las eigenfaces, así que
+    ||x - x_i||^2 = ||P(x - mu) - (x_i - mu)||^2 + ||(I - P)(x - mu)||^2 y el último término no
+    depende de i: el vecino más cercano es el mismo con o sin proyección.
+    """
+    rng = np.random.default_rng(7)
+    X = 100.0 + 20.0 * rng.normal(size=(60, 200))                # 60 "imágenes" de 200 píxeles, sin estructura
+    y = np.repeat(np.arange(12), 5)
+    train = np.array([i for i in range(60) if i % 5 < 3])
+    test = np.array([i for i in range(60) if i % 5 >= 3])
+    model = Eigenfaces().fit(X[train], y[train])
+    brute = np.array([y[train][np.argmin(np.linalg.norm(X[train] - x, axis=1))] for x in X[test]])
+    assert np.array_equal(model.predict(X[test]), brute)         # mismas predicciones, no solo igual tasa
+    curve = accuracy_vs_k(model.train_coords_, y[train], model.transform(X[test]), y[test])
+    assert curve[-1] == pytest.approx(pixel_nn_accuracy(X[train], y[train], X[test], y[test]))
 
 
 def test_summarize_uses_sample_std_ddof_1():
