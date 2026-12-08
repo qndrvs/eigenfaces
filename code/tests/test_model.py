@@ -1,8 +1,13 @@
 """Pruebas del modelo: cada teorema demostrado en el paper se verifica numéricamente."""
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from eigenfaces.data import load_dataset
 from eigenfaces.model import Eigenfaces, pairwise_sq_dists
+
+REAL_DATA = Path(__file__).resolve().parent.parent / "data" / "att_faces"
 
 
 @pytest.fixture
@@ -93,6 +98,17 @@ def test_squared_singular_values_are_eigenvalues_of_XtX(fitted):
     assert np.allclose(model.singular_values_**2, eig, rtol=1e-8, atol=1e-8)
 
 
+def test_matches_scikit_learn_pca_up_to_sign(fitted):
+    """Contraste externo: mismas eigenfaces y valores singulares, salvo el signo."""
+    decomposition = pytest.importorskip("sklearn.decomposition")
+    X, model = fitted
+    pca = decomposition.PCA(n_components=model.n_components_, svd_solver="full").fit(X)
+    assert np.allclose(model.mean_, pca.mean_)
+    assert np.allclose(model.singular_values_, pca.singular_values_)
+    dots = np.abs(np.sum(model.components_ * pca.components_, axis=1))
+    assert np.allclose(dots, 1.0, atol=1e-8)
+
+
 def test_transform_reconstruct_roundtrip(fitted):
     """Con todas las componentes, las imágenes de entrenamiento se reconstruyen exactas."""
     X, model = fitted
@@ -115,6 +131,8 @@ def test_errors():
     model = Eigenfaces()
     with pytest.raises(RuntimeError):
         model.transform(np.zeros((1, 4)))
+    with pytest.raises(RuntimeError):
+        model.eigenfaces(1)  # antes de fit, igual que los demás métodos
     with pytest.raises(ValueError):
         model.fit(np.zeros(5))
     with pytest.raises(ValueError):
@@ -134,3 +152,26 @@ def test_pairwise_sq_dists_matches_direct():
     A, B = rng.normal(size=(5, 8)), rng.normal(size=(7, 8))
     direct = np.array([[np.sum((a - b) ** 2) for b in B] for a in A])
     assert np.allclose(pairwise_sq_dists(A, B), direct)
+
+
+def _check_eigenvalues_on_pixel_subset(X, n_pixels=60, seed=0):
+    """sigma_i^2 = eigenvalores de X~^T X~, calculados sobre un subconjunto pequeño de píxeles."""
+    cols = np.sort(np.random.default_rng(seed).choice(X.shape[1], size=n_pixels, replace=False))
+    Xs = X[:, cols]
+    model = Eigenfaces().fit(Xs)
+    Xc = Xs - Xs.mean(axis=0)
+    eig = np.sort(np.linalg.eigvalsh(Xc.T @ Xc))[::-1][: model.n_components_]
+    assert np.allclose(model.singular_values_**2, eig, rtol=1e-8, atol=1e-6)
+
+
+def test_eigenvalues_on_pixel_subset_synthetic_images(tiny_dataset_dir):
+    """Paper §III.D: la comprobación sobre píxeles de imágenes (aquí, la base diminuta de prueba)."""
+    X, _, _ = load_dataset(tiny_dataset_dir, n_people=5, n_per_person=6)
+    _check_eigenvalues_on_pixel_subset(X)
+
+
+@pytest.mark.skipif(not REAL_DATA.is_dir(), reason="La base AT&T no está en code/data/att_faces")
+def test_eigenvalues_on_pixel_subset_real_images():
+    """Paper §III.D con la base real: 400 imágenes, 60 píxeles al azar (con semilla fija)."""
+    X, _, _ = load_dataset(REAL_DATA)
+    _check_eigenvalues_on_pixel_subset(X)

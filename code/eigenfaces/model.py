@@ -107,7 +107,8 @@ class Eigenfaces:
 
     def eigenfaces(self, k: int | None = None) -> np.ndarray:
         # Las primeras k eigenfaces como filas, forma (k, mn).
-        return self.components_[:self._check_k(k)]
+        k_val = self._check_k(k)
+        return self.components_[:k_val]
 
     def transform(self, X: np.ndarray, k: int | None = None) -> np.ndarray:
         # Coordenadas y = V_k^T (x - media) de cada fila de X, forma (n, k).
