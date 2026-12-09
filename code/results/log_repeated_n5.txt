@@ -1,0 +1,22 @@
+Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/repeated_curve_n5.csv
+Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/repeated_summary_n5.csv
+
+==================== EJECUCIÓN EXITOSA ====================
+DATOS DE EJECUCIÓN:
+- Total de divisiones: 20
+- División aleatoria : 5 imágenes de entrenamiento y 5 imágenes de prueba (por persona)
+- Semillas           : 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+
+
+PROBABILIDADES SEGÚN MÉTODO USADO: (media ± desviación estándar)
+- Aleatorio                           : 0.025
+- Vecino más cercano en píxeles (1-NN): 0.939 ± 0.021
+- Eigenfaces                          :
+    * tau = 0.90: k =  75.7 ± 0.9   =>   TR = 0.935 ± 0.022
+    * tau = 0.95: k = 115.5 ± 0.8   =>   TR = 0.933 ± 0.022
+    * tau = 0.99: k = 172.9 ± 0.5   =>   TR = 0.937 ± 0.022
+
+TIEMPOS MEDIDOS:
+- Entrenamiento   : 0.274 ± 0.348 s
+- Media por imagen: 0.026 ms
+- Método de 1-NN  : 0.047 ms

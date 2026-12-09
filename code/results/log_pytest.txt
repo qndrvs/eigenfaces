@@ -1,0 +1,49 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/qndrvs/proyectos/eigenfaces/code/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/qndrvs/proyectos/eigenfaces
+configfile: pytest.ini
+collecting ... collected 40 items
+
+tests/test_data.py::test_read_pgm_values_and_shape PASSED                [  2%]
+tests/test_data.py::test_read_pgm_header_with_comment PASSED             [  5%]
+tests/test_data.py::test_read_pgm_pixels_that_look_like_whitespace PASSED [  7%]
+tests/test_data.py::test_read_pgm_matches_pillow PASSED                  [ 10%]
+tests/test_data.py::test_read_pgm_matches_pillow_whitespace_pixels PASSED [ 12%]
+tests/test_data.py::test_read_pgm_rejects_wrong_magic PASSED             [ 15%]
+tests/test_data.py::test_read_pgm_rejects_truncated_pixels PASSED        [ 17%]
+tests/test_data.py::test_read_pgm_rejects_16_bit PASSED                  [ 20%]
+tests/test_data.py::test_read_pgm_rejects_incomplete_header PASSED       [ 22%]
+tests/test_data.py::test_load_dataset_tiny PASSED                        [ 25%]
+tests/test_data.py::test_load_dataset_missing_folder PASSED              [ 27%]
+tests/test_data.py::test_load_dataset_missing_image PASSED               [ 30%]
+tests/test_data.py::test_stratified_split_counts_and_disjoint PASSED     [ 32%]
+tests/test_data.py::test_stratified_split_is_reproducible PASSED         [ 35%]
+tests/test_data.py::test_stratified_split_rejects_invalid_n_train PASSED [ 37%]
+tests/test_data.py::test_real_dataset PASSED                             [ 40%]
+tests/test_data.py::test_real_dataset_matches_pillow PASSED              [ 42%]
+tests/test_evaluation.py::test_accuracy_vs_k_matches_brute_force PASSED  [ 45%]
+tests/test_evaluation.py::test_pixel_nn_accuracy_matches_brute_force PASSED [ 47%]
+tests/test_evaluation.py::test_chance_and_choose_k PASSED                [ 50%]
+tests/test_evaluation.py::test_evaluate_split_on_tiny_dataset PASSED     [ 52%]
+tests/test_evaluation.py::test_repeated_evaluation_and_summary PASSED    [ 55%]
+tests/test_evaluation.py::test_full_k_equals_pixel_nearest_neighbour PASSED [ 57%]
+tests/test_evaluation.py::test_summarize_uses_sample_std_ddof_1 PASSED   [ 60%]
+tests/test_evaluation.py::test_evaluate_split_tau_bookkeeping_on_noisy_data PASSED [ 62%]
+tests/test_model.py::test_eigenfaces_are_orthonormal PASSED              [ 65%]
+tests/test_model.py::test_X_tilde_V_equals_U_Sigma PASSED                [ 67%]
+tests/test_model.py::test_rank_is_at_most_N_minus_1 PASSED               [ 70%]
+tests/test_model.py::test_approximation_error_formula PASSED             [ 72%]
+tests/test_model.py::test_explained_variance_matches_error_ratio PASSED  [ 75%]
+tests/test_model.py::test_distances_do_not_increase_under_projection PASSED [ 77%]
+tests/test_model.py::test_projection_matrix_is_an_orthogonal_projector PASSED [ 80%]
+tests/test_model.py::test_squared_singular_values_are_eigenvalues_of_XtX PASSED [ 82%]
+tests/test_model.py::test_matches_scikit_learn_pca_up_to_sign PASSED     [ 85%]
+tests/test_model.py::test_transform_reconstruct_roundtrip PASSED         [ 87%]
+tests/test_model.py::test_predict_on_separated_clusters PASSED           [ 90%]
+tests/test_model.py::test_errors PASSED                                  [ 92%]
+tests/test_model.py::test_pairwise_sq_dists_matches_direct PASSED        [ 95%]
+tests/test_model.py::test_eigenvalues_on_pixel_subset_synthetic_images PASSED [ 97%]
+tests/test_model.py::test_eigenvalues_on_pixel_subset_real_images PASSED [100%]
+
+============================== 40 passed in 0.75s ==============================

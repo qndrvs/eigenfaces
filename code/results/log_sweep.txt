@@ -1,0 +1,61 @@
+
+==================== BARRIDO DE TAMAÑO DE ENTRENAMIENTO ====================
+DATOS DE EJECUCIÓN:
+- Puntos : 2, 3, 4, 5, 6, 7, 8
+- Semilla: 0
+- Umbral : tau = 0.95
+
+EJECUCIONES:
+EJECUCIÓN 1:
+Configuración: 2 imágenes de entrenamiento por persona ( 80 fotos totales)
+Entrenamiento: 0.05 s
+Tasas de reconocimiento:
+- Eigenfaces : 0.793 ± 0.034 (k =  55.2 ±  0.8)
+- Método 1-NN: 0.807 ± 0.029
+
+EJECUCIÓN 2:
+Configuración: 3 imágenes de entrenamiento por persona (120 fotos totales)
+Entrenamiento: 0.16 s
+Tasas de reconocimiento:
+- Eigenfaces : 0.869 ± 0.029 (k =  77.0 ±  0.9)
+- Método 1-NN: 0.879 ± 0.025
+
+EJECUCIÓN 3:
+Configuración: 4 imágenes de entrenamiento por persona (160 fotos totales)
+Entrenamiento: 0.13 s
+Tasas de reconocimiento:
+- Eigenfaces : 0.911 ± 0.023 (k =  97.2 ±  0.6)
+- Método 1-NN: 0.918 ± 0.021
+
+EJECUCIÓN 4:
+Configuración: 5 imágenes de entrenamiento por persona (200 fotos totales)
+Entrenamiento: 0.38 s
+Tasas de reconocimiento:
+- Eigenfaces : 0.933 ± 0.022 (k = 115.5 ±  0.8)
+- Método 1-NN: 0.939 ± 0.021
+
+EJECUCIÓN 5:
+Configuración: 6 imágenes de entrenamiento por persona (240 fotos totales)
+Entrenamiento: 0.35 s
+Tasas de reconocimiento:
+- Eigenfaces : 0.953 ± 0.021 (k = 132.3 ±  0.7)
+- Método 1-NN: 0.955 ± 0.021
+
+EJECUCIÓN 6:
+Configuración: 7 imágenes de entrenamiento por persona (280 fotos totales)
+Entrenamiento: 0.41 s
+Tasas de reconocimiento:
+- Eigenfaces : 0.968 ± 0.014 (k = 148.2 ±  0.8)
+- Método 1-NN: 0.968 ± 0.014
+
+EJECUCIÓN 7:
+Configuración: 8 imágenes de entrenamiento por persona (320 fotos totales)
+Entrenamiento: 0.42 s
+Tasas de reconocimiento:
+- Eigenfaces : 0.978 ± 0.019 (k = 162.9 ±  0.7)
+- Método 1-NN: 0.978 ± 0.020
+
+Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/sweep_train_size.csv
+
+Tabla guardada en: /home/qndrvs/proyectos/eigenfaces/code/results/sweep_train_size.csv
+Gráfico guardado en: /home/qndrvs/proyectos/eigenfaces/code/results/sweep_train_size.png

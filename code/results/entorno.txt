@@ -1,0 +1,3 @@
+Python 3.14.4
+NumPy 2.5.5
+CPU logicas 12

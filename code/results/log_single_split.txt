@@ -1,0 +1,24 @@
+Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/single_split_curve.csv
+
+==================== EJECUCIÓN EXITOSA ====================
+DATOS DE EJECUCIÓN:
+- División aleatoria: 5 de entrenamiento y 5 de prueba (por persona)
+- Semilla           : 0
+- Datos usados      : N = 200 imágenes de entrenamiento, 200 de prueba.
+
+PROBABILIDADES SEGÚN MÉTODO USADO:
+- Aleatorio                           : 0.025 ( 2.50%)
+- Vecino más cercano en píxeles (1-NN): 0.925 (92.50%)
+- Eigenfaces                          :
+   * tau = 0.90: k =  76   =>   TR = 0.925 (92.50%)
+   * tau = 0.95: k = 115   =>   TR = 0.920 (92.00%)
+   * tau = 0.99: k = 173   =>   TR = 0.925 (92.50%)
+
+TIEMPOS MEDIDOS:
+- Entrenamiento   : 0.164 s
+- Media por imagen: 0.043 ms (k = 115, total de imágenes: 200)
+- Método de 1-NN  : 0.060 ms
+
+EXTRA:
+- TR máxima de la curva: 0.935 (k = 61)
+Este k se eligió en base a la curva; por tanto, es una cota optimista.
