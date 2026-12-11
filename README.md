@@ -55,6 +55,9 @@ La base AT&T Database of Faces no se versiona. Descárgala de su fuente original
 
 Créditos: imágenes de AT&T Laboratories Cambridge. Referencia: F. S. Samaria y A. C. Harter, «Parameterisation of a stochastic model for human face identification», 1994.
 
+Las figuras `code/results/mean_and_samples.png` y `code/results/reconstructions.png`
+incluyen imágenes de la AT&T Database of Faces (AT&T Laboratories Cambridge).
+
 ## Ejecución
 ```bash
 cd code/
