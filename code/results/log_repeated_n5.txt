@@ -1,5 +1,6 @@
 Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/repeated_curve_n5.csv
 Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/repeated_summary_n5.csv
+Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/repeated_gap_n5.csv
 
 ==================== EJECUCIÓN EXITOSA ====================
 DATOS DE EJECUCIÓN:
@@ -16,7 +17,18 @@ PROBABILIDADES SEGÚN MÉTODO USADO: (media ± desviación estándar)
     * tau = 0.95: k = 115.5 ± 0.8   =>   TR = 0.933 ± 0.022
     * tau = 0.99: k = 172.9 ± 0.5   =>   TR = 0.937 ± 0.022
 
+DIFERENCIA PAREADA ('1-NN en píxeles' - 'Eigenfaces'):
+Se refiere a la diferencia entre las medias de la tasa de reconocimiento de los métodos en mención.
+Los datos presentados son en relación al conjunto de las diferencias pareadas para cada división en particular.
+- Formato de Salida   :
+    * tau = <valor>: media ± desviación estándar (1-NN en píxeles es mejor, son iguales, Eigenfaces es mejor)
+- Repeticiones totales: 20
+- Resultados:
+    * tau = 0.90: +0.0035 ± 0.0086 (11, 5, 4)
+    * tau = 0.95: +0.0052 ± 0.0055 (13, 6, 1)
+    * tau = 0.99: +0.0017 ± 0.0044 (8, 9, 3)
+
 TIEMPOS MEDIDOS:
-- Entrenamiento   : 0.274 ± 0.348 s
-- Media por imagen: 0.026 ms
-- Método de 1-NN  : 0.047 ms
+- Entrenamiento   : 0.239 ± 0.215 s
+- Media por imagen: 0.025 ms
+- Método de 1-NN  : 0.045 ms

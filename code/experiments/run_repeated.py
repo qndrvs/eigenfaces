@@ -32,6 +32,11 @@ def main() -> None:
     for tau in DEFAULT_TAUS: rows += [(f"k_at_tau_{tau}", *s["k_tau"][tau]), (f"rate_at_tau_{tau}", *s["tr_tau"][tau])]
     rows += [("fit_time_s", *s["fit_time"]), ("predict_time_per_image_s", *s["predict_time"]), ("pixel_time_per_image_s", *s["pixel_time"])]
     save_csv(RESULTS_DIR / f"repeated_summary_n{n}.csv", ["metric", "mean", "std"], rows)
+    save_csv(
+        RESULTS_DIR / f"repeated_gap_n{n}.csv",
+        ["tau", "gap_mean", "gap_std", "pixel_better", "equal", "eigenfaces_better"],
+        [(tau, *s["gap_tau"][tau], *s["wins_tau"][tau]) for tau in DEFAULT_TAUS]
+    )
 
     # REALIZACIÓN DE GRÁFICOS
     fig, ax = plt.subplots(figsize = (6.5, 4))
@@ -68,6 +73,19 @@ def main() -> None:
         k_m, k_s = s["k_tau"][tau]
         t_m, t_s = s["tr_tau"][tau]
         print(f"    * tau = {tau:.2f}: k = {k_m:5.1f} ± {k_s:.1f}   =>   TR = {t_m:.3f} ± {t_s:.3f}")
+    print(
+        f"\nDIFERENCIA PAREADA ('1-NN en píxeles' - 'Eigenfaces'):\n"
+        f"Se refiere a la diferencia entre las medias de la tasa de reconocimiento de los métodos en mención.\n"
+        f"Los datos presentados son en relación al conjunto de las diferencias pareadas para cada división en particular.\n"
+        f"- Formato de Salida   :\n"
+        f"    * tau = <valor>: media ± desviación estándar (1-NN en píxeles es mejor, son iguales, Eigenfaces es mejor)\n"
+        f"- Repeticiones totales: {args.repeats}\n"
+        f"- Resultados:"
+    )
+    for tau in DEFAULT_TAUS:
+        g_m, g_s = s["gap_tau"][tau]
+        w_p, w_e, w_k = s["wins_tau"][tau]
+        print(f"    * tau = {tau:.2f}: {g_m:+.4f} ± {g_s:.4f} ({w_p}, {w_e}, {w_k})")
     print(
         f"\nTIEMPOS MEDIDOS:\n"
         f"- Entrenamiento   : {s['fit_time'][0]:.3f} ± {s['fit_time'][1]:.3f} s\n"

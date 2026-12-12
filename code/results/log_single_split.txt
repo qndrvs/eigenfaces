@@ -15,9 +15,9 @@ PROBABILIDADES SEGÚN MÉTODO USADO:
    * tau = 0.99: k = 173   =>   TR = 0.925 (92.50%)
 
 TIEMPOS MEDIDOS:
-- Entrenamiento   : 0.164 s
-- Media por imagen: 0.043 ms (k = 115, total de imágenes: 200)
-- Método de 1-NN  : 0.060 ms
+- Entrenamiento   : 0.166 s
+- Media por imagen: 0.025 ms (k = 115, total de imágenes: 200)
+- Método de 1-NN  : 0.046 ms
 
 EXTRA:
 - TR máxima de la curva: 0.935 (k = 61)

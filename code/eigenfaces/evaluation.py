@@ -212,8 +212,11 @@ def summarize(results: list[dict]) -> dict:
     -------
     dict
         Diccionario con los datos estadísticos:
-        'curve_mean', 'curve_std', 've_mean', 'pixel_tr', 'chance', 'k_tau', 'tr_tau', 'fit_time', 'predict_time' y 'pixel_time'.
-        Expresados como tuplas '(media, std)' a excepción de: 'curve_mean', 'curve_std', 've_mean' y 'chance'.
+        'curve_mean', 'curve_std', 've_mean', 'pixel_tr', 'chance', 'k_tau', 'tr_tau', 'gap_tau', 'wins_tau', 'fit_time', 'predict_time' y 'pixel_time'.
+        Expresados como tuplas '(media, std)' a excepción de: 'curve_mean', 'curve_std', 've_mean', 'chance' y 'wins_tau'.
+        Especificaciones:
+        - 'gap_tau[t]': diferencia pareada por división particular ('pixel_tr - tr_tau[t]'), es positiva si el 1-NN en píxeles supera a Eigenfaces.
+        - 'wins_tau[t]': es la tupla '(1-NN en píxeles mejor, iguales, Eigenfaces mejor)'
     """
     taus: list[float] = list(results[0]["k_tau"])
     curves: np.ndarray = np.stack([r["curve"] for r in results])
@@ -223,6 +226,13 @@ def summarize(results: list[dict]) -> dict:
         v = np.asarray(values, dtype = float)
         return float(v.mean()), (float(v.std(ddof = 1)) if len(v) > 1 else 0.0)
 
+    def gaps(t: float) -> np.ndarray:
+        return np.array([r["pixel_tr"] - r["tr_tau"][t] for r in results])
+
+    def wins(t: float) -> tuple[int, int, int]:
+        d: np.ndarray = gaps(t)
+        return int((d > 1e-12).sum()), int((np.abs(d) <= 1e-12).sum()), int((d < -1e-12).sum())   # Se aplica una "tolerancia" de 10^-12 antes de favorecer a algún método.
+
     return {
         "curve_mean": curves.mean(axis = 0),
         "curve_std": curves.std(axis = 0, ddof = 1) if len(results) > 1 else np.zeros(curves.shape[1]),
@@ -231,6 +241,8 @@ def summarize(results: list[dict]) -> dict:
         "chance": results[0]["chance"],
         "k_tau": {t: ms([r["k_tau"][t] for r in results]) for t in taus},
         "tr_tau": {t: ms([r["tr_tau"][t] for r in results]) for t in taus},
+        "gap_tau": {t: ms(list(gaps(t))) for t in taus},
+        "wins_tau": {t: wins(t) for t in taus},
         "fit_time": ms([r["fit_time"] for r in results]),
         "predict_time": ms([r["predict_time"] for r in results]),
         "pixel_time": ms([r["pixel_time"] for r in results])

@@ -112,4 +112,17 @@ def test_evaluate_split_tau_bookkeeping_on_noisy_data():
         assert ve[k - 1] >= tau and ve[k - 2] < tau  # k es el menor con VE(k) >= tau
         assert res["tr_tau"][tau] == curve[k - 1]    # y TR(tau) es la curva exactamente en ese k
     assert res["predict_k"] == k_tau[0.95]           # el tiempo de predicción usa el umbral intermedio
-    
+
+def test_summarize_paired_gap_between_pixels_and_eigenfaces():
+    """gap = píxeles - Eigenfaces por división: signo, std muestral (ddof=1) y recuento de divisiones."""
+    base = {"n_train": 1, "seed": 0, "n_test": 1, "chance": 0.5, "ve": np.array([0.5, 1.0]),
+            "k_tau": {0.9: 2, 0.95: 2, 0.99: 2}, "fit_time": 1.0, "predict_time": 1.0,
+            "pixel_time": 1.0, "predict_k": 2, "curve": np.array([0.5, 0.5])}
+    pixel = [0.9, 0.8, 0.7, 0.6]
+    eigen = [0.8, 0.8, 0.9, 0.5]                     # diferencias: +0.1, 0.0, -0.2, +0.1
+    results = [dict(base, pixel_tr=p, tr_tau={0.9: e, 0.95: e, 0.99: e}) for p, e in zip(pixel, eigen)]
+    s = summarize(results)
+    gap = np.array(pixel) - np.array(eigen)
+    assert s["gap_tau"][0.95][0] == pytest.approx(gap.mean())
+    assert s["gap_tau"][0.95][1] == pytest.approx(gap.std(ddof=1))
+    assert s["wins_tau"][0.95] == (2, 1, 1)          # píxeles mejor, igual, Eigenfaces mejor

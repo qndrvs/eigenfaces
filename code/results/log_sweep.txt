@@ -10,50 +10,57 @@ EJECUCIÓN 1:
 Configuración: 2 imágenes de entrenamiento por persona ( 80 fotos totales)
 Entrenamiento: 0.05 s
 Tasas de reconocimiento:
-- Eigenfaces : 0.793 ± 0.034 (k =  55.2 ±  0.8)
-- Método 1-NN: 0.807 ± 0.029
+- Eigenfaces        : 0.793 ± 0.034 (k =  55.2 ±  0.8)
+- Método 1-NN       : 0.807 ± 0.029
+- Diferencia pareada: +0.0139 ± 0.0107 (17, 0, 3)
 
 EJECUCIÓN 2:
 Configuración: 3 imágenes de entrenamiento por persona (120 fotos totales)
-Entrenamiento: 0.16 s
+Entrenamiento: 0.18 s
 Tasas de reconocimiento:
-- Eigenfaces : 0.869 ± 0.029 (k =  77.0 ±  0.9)
-- Método 1-NN: 0.879 ± 0.025
+- Eigenfaces        : 0.869 ± 0.029 (k =  77.0 ±  0.9)
+- Método 1-NN       : 0.879 ± 0.025
+- Diferencia pareada: +0.0102 ± 0.0085 (17, 1, 2)
 
 EJECUCIÓN 3:
 Configuración: 4 imágenes de entrenamiento por persona (160 fotos totales)
-Entrenamiento: 0.13 s
+Entrenamiento: 0.21 s
 Tasas de reconocimiento:
-- Eigenfaces : 0.911 ± 0.023 (k =  97.2 ±  0.6)
-- Método 1-NN: 0.918 ± 0.021
+- Eigenfaces        : 0.911 ± 0.023 (k =  97.2 ±  0.6)
+- Método 1-NN       : 0.918 ± 0.021
+- Diferencia pareada: +0.0071 ± 0.0074 (14, 5, 1)
 
 EJECUCIÓN 4:
 Configuración: 5 imágenes de entrenamiento por persona (200 fotos totales)
-Entrenamiento: 0.38 s
+Entrenamiento: 0.18 s
 Tasas de reconocimiento:
-- Eigenfaces : 0.933 ± 0.022 (k = 115.5 ±  0.8)
-- Método 1-NN: 0.939 ± 0.021
+- Eigenfaces        : 0.933 ± 0.022 (k = 115.5 ±  0.8)
+- Método 1-NN       : 0.939 ± 0.021
+- Diferencia pareada: +0.0052 ± 0.0055 (13, 6, 1)
 
 EJECUCIÓN 5:
 Configuración: 6 imágenes de entrenamiento por persona (240 fotos totales)
-Entrenamiento: 0.35 s
+Entrenamiento: 0.25 s
 Tasas de reconocimiento:
-- Eigenfaces : 0.953 ± 0.021 (k = 132.3 ±  0.7)
-- Método 1-NN: 0.955 ± 0.021
+- Eigenfaces        : 0.953 ± 0.021 (k = 132.3 ±  0.7)
+- Método 1-NN       : 0.955 ± 0.021
+- Diferencia pareada: +0.0022 ± 0.0047 (8, 10, 2)
 
 EJECUCIÓN 6:
 Configuración: 7 imágenes de entrenamiento por persona (280 fotos totales)
-Entrenamiento: 0.41 s
+Entrenamiento: 0.66 s
 Tasas de reconocimiento:
-- Eigenfaces : 0.968 ± 0.014 (k = 148.2 ±  0.8)
-- Método 1-NN: 0.968 ± 0.014
+- Eigenfaces        : 0.968 ± 0.014 (k = 148.2 ±  0.8)
+- Método 1-NN       : 0.968 ± 0.014
+- Diferencia pareada: -0.0004 ± 0.0033 (1, 17, 2)
 
 EJECUCIÓN 7:
 Configuración: 8 imágenes de entrenamiento por persona (320 fotos totales)
-Entrenamiento: 0.42 s
+Entrenamiento: 1.13 s
 Tasas de reconocimiento:
-- Eigenfaces : 0.978 ± 0.019 (k = 162.9 ±  0.7)
-- Método 1-NN: 0.978 ± 0.020
+- Eigenfaces        : 0.978 ± 0.019 (k = 162.9 ±  0.7)
+- Método 1-NN       : 0.978 ± 0.020
+- Diferencia pareada: -0.0000 ± 0.0041 (1, 18, 1)
 
 Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/sweep_train_size.csv
 

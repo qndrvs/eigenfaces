@@ -38,14 +38,17 @@ def main() -> None:
         k_m, k_s = s["k_tau"][args.tau]
         t_m, t_s = s["tr_tau"][args.tau]
         p_m, p_s = s["pixel_tr"]
-        rows.append((n, k_m, t_m, t_s, p_m, p_s, s["fit_time"][0]))
+        g_m, g_s = s["gap_tau"][args.tau]
+        w_p, w_e, w_k = s["wins_tau"][args.tau]
+        rows.append((n, k_m, t_m, t_s, p_m, p_s, s["fit_time"][0], g_m, g_s, w_p, w_e, w_k))
         print(
             f"EJECUCIÓN {i}:\n"
             f"Configuración: {n} imágenes de entrenamiento por persona ({n * 40:3d} fotos totales)\n"
             f"Entrenamiento: {s['fit_time'][0]:.2f} s\n"
             f"Tasas de reconocimiento:\n"
-            f"- Eigenfaces : {t_m:.3f} ± {t_s:.3f} (k = {k_m:5.1f} ± {k_s:4.1f})\n"
-            f"- Método 1-NN: {p_m:.3f} ± {p_s:.3f}\n"
+            f"- Eigenfaces        : {t_m:.3f} ± {t_s:.3f} (k = {k_m:5.1f} ± {k_s:4.1f})\n"
+            f"- Método 1-NN       : {p_m:.3f} ± {p_s:.3f}\n"
+            f"- Diferencia pareada: {g_m:+.4f} ± {g_s:.4f} ({w_p}, {w_e}, {w_k})\n"
         )
         i += 1
 
@@ -60,6 +63,11 @@ def main() -> None:
             "pixel_rate_mean",
             "pixel_rate_std",
             "fit_time_s",
+            "gap_mean",
+            "gap_std",
+            "pixel_better",
+            "equal",
+            "eigenfaces_better"
         ],
         rows
     )
