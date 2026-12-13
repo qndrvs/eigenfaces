@@ -1,6 +1,6 @@
 \section{Methodology}
 
-Esta sección describe el diseño experimental preliminar. Cada decisión busca que los
+Esta sección describe el diseño experimental. Cada decisión busca que los
 resultados sean reproducibles y libres de sesgos por el uso indebido de datos de prueba.
 
 \subsection{Base de Datos}
@@ -32,18 +32,26 @@ coordenadas de entrenamiento.
     \item \textbf{División principal:} $n_{\text{ent}} = 5$; es decir, $N = 200$ imágenes
     de entrenamiento y 200 de prueba. Es una división balanceada, con un conjunto de prueba
     del mismo tamaño que el de entrenamiento.
-    \item \textbf{Repeticiones:} $R = 20$ divisiones aleatorias con semillas fijas.
-    Se reporta la media y la desviación estándar, pues con 200 imágenes de prueba una
-    sola división puede favorecer o perjudicar el resultado por azar.
+    \item \textbf{Repeticiones:} $R = 20$ divisiones aleatorias particulares con semillas
+    fijas $(0, 1, \dots, 19)$. Se reporta la media y la desviación estándar muestral
+    (con divisor $R-1$); pues, con 200 imágenes de prueba una sola división puede favorecer
+    o perjudicar el resultado por azar. Esta desviación mide cuánto varía el resultado
+    de una división a otra; no es un error estándar ni un intervalo de confianza para
+    la media, porque las $R$ divisiones reutilizan las mismas 400 imágenes y, por
+    tanto, no son muestras independientes.
     \item \textbf{Tamaño del entrenamiento:} $n_{\text{ent}} \in \{2, 3, \dots, 8\}$.
     Esto permite contrastar la afirmación de que Eigenfaces opera con pocos datos.
+    En cada tamaño se emplean $R = 20$ divisiones y $k$ se fija con $\tau = 0.95$.
 \end{itemize}
 
-\textbf{Elección de $k$.} Para no usar las imágenes de prueba al elegir $k$, se reporta la
-curva completa de la tasa de reconocimiento para $k = 1, \dots, N-1$. Además, el valor de
-operación se fija con el criterio de varianza explicada: el menor $k$ tal que
-$\text{VE}(k) \geq \tau$, con $\tau \in \{0.90, 0.95, 0.99\}$.
-Esta regla depende solo de los datos de entrenamiento. Si las coordenadas se calculan con
+\textbf{Elección de $k$.} El valor de operación se fija con el criterio de
+varianza explicada; es decir, el menor $k$ tal que $\text{VE}(k) \geq \tau$ con
+$\tau \in \{0.90, 0.95, 0.99\}$. Esta regla depende solo de los datos de
+entrenamiento, por lo que las imágenes de prueba no intervienen en la elección de
+$k$. Además se reporta la curva completa de la tasa de reconocimiento para
+$k = 1, \dots, N-1$. Tomar como $k$ el máximo de esa curva no sería válido, pues
+se estaría eligiendo con las imágenes de prueba; ese valor solo puede leerse como
+una cota optimista del desempeño. Si las coordenadas se calculan con
 las $N-1$ eigenfaces, la distancia que usa solo las primeras $k$ componentes es
 \[
 d_j^2(k) = \sum_{i=1}^{k}\big([\mathbf{y}]_i - [\mathbf{y}_j]_i\big)^2
@@ -58,10 +66,15 @@ Se define la \textbf{tasa de reconocimiento} como:
 \text{TR} = \frac{\text{imágenes de prueba identificadas correctamente}}
 {\text{total de imágenes de prueba}}
 \]
-Se reportan también $\text{VE}(k)$ y el error relativo de reconstrucción
-$\|\tilde{X} - \tilde{X}_k\|_F / \|\tilde{X}\|_F$ en función de $k$, que conectan los
-experimentos con la proposición sobre el error de aproximación y el teorema de
-Eckart--Young. Para interpretar $\text{TR}$ se usan dos líneas base:
+Se reporta también $\text{VE}(k)$, que está ligada al error relativo de
+reconstrucción por
+\[
+\frac{\|\tilde{X} - \tilde{X}_k\|_F}{\|\tilde{X}\|_F} = \sqrt{1 - \text{VE}(k)},
+\]
+de modo que $\text{VE}(k) \geq \tau$ equivale a un error relativo de reconstrucción
+de las imágenes de entrenamiento no mayor que $\sqrt{1-\tau}$. Esta relación
+conecta los experimentos con la proposición sobre el error de aproximación y el
+teorema de Eckart--Young. Para interpretar $\text{TR}$ se usan dos líneas base:
 \begin{itemize}
     \item \textbf{Azar:} con 40 personas, $\text{TR} = 1/40 = 2.5\,\%$.
     \item \textbf{Vecino más cercano en píxeles:} el mismo criterio de distancia mínima,
@@ -69,9 +82,30 @@ Eckart--Young. Para interpretar $\text{TR}$ se usan dos líneas base:
     pasar de $mn$ a $k$ dimensiones.
 \end{itemize}
 
-Se reporta también el tiempo de cómputo del ajuste (cálculo de $\bar{\mathbf{x}}$ y de
-la SVD) y del reconocimiento de una imagen, medido en el mismo equipo y con las mismas
-dependencias, lo que sustenta la afirmación sobre el costo computacional.
+\textbf{Diferencia pareada.} Ambos métodos se evalúan sobre la misma división; por tanto, 
+la ``dificultad'' de cada división particular los afecta de forma similar. Para compararlos
+sin ese efecto común, en cada división $i$ se calcula:
+\[
+\Delta_i(\tau) = \text{TR}^{\text{pix}}_i - \text{TR}^{\text{eig}}_i(\tau)
+\]
+Esta diferencia es positiva cuando el método de 1-NN en píxeles supera al método de Eigenfaces.
+Se reportan la media y la desviación estándar muestral del conjunto
+$\{\Delta_i(\tau)\}_{i\in\{1, \dots, R\}}$ y el número de divisiones en que gana cada
+método o empatan (mismo número de imágenes de prueba identificadas). La desviación mide
+cuánto varía la diferencia de una división particular a otra. Los métodos se comparan
+sobre una misma división para obtener datos pareados; es decir, si se compararan sobre
+divisiones distintas, una división ``fácil'' podría favorecer a un método en particular
+y la comparación dejaría de ser confiable. Al igual que la desviación de cada método,
+no es un intervalo de confianza.
+
+Se reporta también el tiempo de cómputo. El tiempo de ajuste corresponde a
+\texttt{fit} (media, SVD y entrenamiento). El tiempo de reconocimiento es el promedio
+por imagen; es decir, el tiempo que toma reconocer todas las $40\,(10 - n_{\text{ent}})$
+imágenes de prueba dividido entre su $40\,(10 - n_{\text{ent}})$ (número total de imágenes),
+con $k$ fijado por $\tau = 0.95$ y tras un calentamiento previo. El vecino más cercano
+en píxeles se mide igual. Todos los tiempos se miden en el mismo equipo y con las mismas
+dependencias, pero cambian de una ejecución a otra; por tanto, se interpretan como órdenes
+de magnitud y no como valores precisos.
 
 
 \subsection{Implementación y Verificación}
@@ -80,20 +114,34 @@ El sistema se implementa en Python con NumPy; Matplotlib se usa solo para las fi
 emplea la SVD delgada de $\tilde{X}$ (\texttt{numpy.linalg.svd} con
 \texttt{full\_matrices=False}): como $N \ll mn$, evita construir $C$ y la matriz $V$
 completa, y basta con sus primeras $N$ columnas, pues $\tilde{X}\mathbf{v}_i = \mathbf{0}$
-para $i > r$. El código se organiza en cuatro módulos: carga y partición de los datos,
-modelo (ajuste, proyección y clasificación), evaluación de los experimentos y pruebas.
-Las dependencias se fijan por versión y las semillas son explícitas.
+para $i > r$. El código se organiza de la siguiente forma: tres módulos (carga y partición
+de los datos, modelo con ajuste, proyección y clasificación, y evaluación), los scripts de
+experimentos que generan los resultados, y las pruebas automáticas; el script
+\texttt{run\_all.sh} ejecuta todo en orden.
 
 Para unir la teoría con el código, se incluyen pruebas automáticas que verifican con
 tolerancia numérica los resultados del marco teórico:
 \begin{itemize}
     \item $V^TV = I$ y $\tilde{X}V = U\Sigma$;
-    \item $\|\tilde{X} - \tilde{X}_k\|_F^2 = \sum_{i=k+1}^{r}\sigma_i^2$;
+    \item $\|\tilde{X} - \tilde{X}_k\|_F^2 = \sum_{i=k+1}^{r}\sigma_i^2$ y
+    $\text{VE}(k) = 1 - \|\tilde{X} - \tilde{X}_k\|_F^2/\|\tilde{X}\|_F^2$,
+    creciente y con $\text{VE}(r) = 1$;
     \item $\|\mathbf{y} - \mathbf{y}'\| \leq \|\mathbf{x} - \mathbf{x}'\|$;
+    \item $P_k = V_kV_k^T$ es simétrica e idempotente, y con todas las componentes
+    las imágenes de entrenamiento se reconstruyen sin error;
     \item $\mathbf{1}^T\tilde{X} = \mathbf{0}$, es decir, $r \leq N-1$;
     \item $\sigma_i^2$ coincide con los eigenvalores de $\tilde{X}^T\tilde{X}$ en un
-    subconjunto pequeño de píxeles, donde sí es factible calcularlos.
+    subconjunto de píxeles (en las imágenes reales, 60 píxeles elegidos al azar con
+    semilla fija), donde sí es factible calcularlos.
 \end{itemize}
+Además, el lector de imágenes PGM (implementado en este trabajo) se contrasta
+con Pillow sobre las 400 imágenes, y la partición se prueba por persona; es decir, los
+conjuntos de entrenamiento y de prueba son disjuntos, cada persona aporta $n_{\text{ent}}$
+imágenes de entrenamiento, y la misma semilla produce siempre la misma partición.
 Como contraste adicional, las proyecciones se comparan, salvo el signo de cada eigenface,
 con las de \texttt{scikit-learn} únicamente dentro de las pruebas; esta biblioteca no forma
 parte del sistema.
+
+Las versiones de Python y NumPy y las especificaciones del equipo con que se
+midieron los tiempos se encuentran en el archivo \texttt{code/results/entorno.txt}
+del repositorio.

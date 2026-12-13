@@ -1,0 +1,103 @@
+\section{Results}
+
+\subsection{Aprendizaje del Modelo}
+
+Las figuras de esta subsección corresponden a la división particular principal con
+la siguiente configuración:
+\begin{itemize}
+    \item \textbf{Imágenes de entrenamiento:} $n_{\text{ent}} = 5$ imágenes de
+    entrenamiento por persona.
+    \item \textbf{Semilla:} la semilla generadora de la división particular es 0.
+    \item \textbf{Tamaño del entrenamiento:} en total, $N = 200$ imágenes de
+    entrenamiento.
+\end{itemize}
+
+El rostro promedio $\bar{\mathbf{x}}$ (Fig.~\ref{fig:media}) es una cara borrosa y
+centrada; pues al promediar rostros alineados, solo permanece lo que todos comparten.
+Las eigenfaces (Fig.~\ref{fig:eigenfaces}) no son rostros de personas; sino,
+direcciones de variación respecto a ese promedio. En las primeras se observan
+variaciones globales (contorno de la cabeza, cabello e iluminación) y en las
+siguientes aparece más contraste en los ojos, la nariz y la boca. Con $k = 1$ se
+acumula el 17.7\,\% de la varianza; y con $k = 8$, el 57.4\,\%.
+
+La Fig.~\ref{fig:reconstrucciones} reconstruye una imagen de prueba (no se usó para
+ajustar el modelo) con distintos valores de $k$. En teoría, la imagen debe aumentar
+el parecido conforme vaya aumentando $k$; sin embargo, la reconstrucción con $k = 199$
+no coincide con la original, esto es coherente con lo anterior pues la reconstrucción
+exacta con todas las componentes solo aplica a las imágenes usadas de entrenamiento, y
+esta imagen al no serlo no cumple con esta propiedad. $\text{VE}(k)$ mide el error
+sobre estas últimas.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width = \columnwidth]{mean_and_samples.png}
+    \caption{Rostro promedio de las 200 imágenes de entrenamiento y primera imagen
+    de cada una de las diez primeras personas. Imágenes: AT\&T Laboratories
+    Cambridge \cite{samaria1994parameterisation}.}
+    \label{fig:media}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width = \columnwidth]{eigenfaces.png}
+    \caption{Primeras ocho eigenfaces. En cada título, VE es la varianza explicada
+    acumulada $\text{VE}(k)$.}
+    \label{fig:eigenfaces}
+\end{figure}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width = \textwidth]{reconstructions.png}
+    \caption{Reconstrucción de una imagen de prueba con $k$ eigenfaces, esta imagen
+    no participó en el ajuste del modelo. Imagen: AT\&T Laboratories Cambridge
+    \cite{samaria1994parameterisation}.}
+    \label{fig:reconstrucciones}
+\end{figure*}
+
+
+\subsection{División Principal}
+
+La Tabla~\ref{tab:principal} resume la división particular principal con la siguiente
+configuración:
+\begin{itemize}
+    \item \textbf{Imágenes de entrenamiento:} $n_{\text{ent}} = 5$ imágenes de
+    entrenamiento por persona.
+    \item \textbf{Semilla:} la semilla generadora de la primera división particular
+    es 0, en cada repetición la semilla aumenta en 1 (conjunto de semillas generadoras:
+    $\{0, 1, 2, \dots, 19\}$).
+    \item \textbf{Tamaño del entrenamiento:} en total, $N = 200$ imágenes de
+    entrenamiento por cada división en particular (son distintas entre repeticiones).
+    \item \textbf{Número de repeticiones:} $R = 20$ repeticiones.
+\end{itemize}
+Los tres valores de $\tau$ reducen la dimensión de 10304 a entre unos 76 y 173
+coordenadas; es decir, entre 60 y 136 veces menos. La TR de Eigenfaces es de 0.933 a
+0.937 según $\tau$, frente a 0.939 del 1-NN en píxeles y a 0.025 del azar. Las medias
+de los tres valores de $\tau$ difieren en menos de 0.005 (lo que equivale a menos de
+una imagen de las 200); además, pasar de $k \approx 76$ a $k \approx 173$ conserva más
+varianza y reduce la cota $\sqrt{1-\tau}$ del error relativo de reconstrucción de
+0.316 a 0.100; sin embargo, no produce una mejora apreciable.
+
+La diferencia pareada con los píxeles es pequeña y positiva en los tres casos. Con
+$\tau = 0.95$ es de $+0.0052 \pm 0.0055$ (lo que equivale a una imagen de 200) y el
+método de 1-NN en píxeles supera a Eigenfaces en 13 de las 20 divisiones,
+empata en 6 y es superado en 1 (mostrado en la última columna de
+Tabla~\ref{tab:principal}).
+
+\begin{table*}[t]
+    \caption{Resultados de la división particular principal \\
+    media $\pm$ desviación estándar sobre las 20 divisiones.
+    $\Delta = \text{TR}^{\text{pix}} - \text{TR}^{\text{eig}}$}
+    \label{tab:principal}
+    \centering
+    \begin{tabular}{lcccc}
+        \hline
+        Método & Dimensión ($k$) & TR & $\Delta$ & Divisiones (píxeles / igual / eig.) \\
+        \hline
+        Azar & -- & 0.025 & -- & -- \\
+        1-NN en píxeles & 10304 & $0.939 \pm 0.021$ & -- & -- \\
+        Eigenfaces ($\tau = 0.90$) & $75.7 \pm 0.9$ & $0.935 \pm 0.022$ & $+0.0035 \pm 0.0086$ & 11 / 5 / 4 \\
+        Eigenfaces ($\tau = 0.95$) & $115.5 \pm 0.8$ & $0.933 \pm 0.022$ & $+0.0052 \pm 0.0055$ & 13 / 6 / 1 \\
+        Eigenfaces ($\tau = 0.99$) & $172.9 \pm 0.5$ & $0.937 \pm 0.022$ & $+0.0017 \pm 0.0044$ & 8 / 9 / 3 \\
+        \hline
+    \end{tabular}
+\end{table*}
