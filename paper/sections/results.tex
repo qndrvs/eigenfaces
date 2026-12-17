@@ -101,3 +101,229 @@ Tabla~\ref{tab:principal}).
         \hline
     \end{tabular}
 \end{table*}
+
+
+\subsection{Curva de Reconocimiento}
+
+La Fig.~\ref{fig:curva} muestra la tasa de reconocimiento de Eigenfaces en función
+de $k$ en la división principal. A partir de la ejecución se tienen los siguientes
+resultados:
+\begin{itemize}
+    \item $k = 1$: $\text{TR} = 0.116 \pm 0.020$, casi cinco veces el azar (0.025).
+    \item $k = 5$: $\text{TR} = 0.786$.
+    \item $k = 10$: $\text{TR} = 0.896$.
+    \item $k = 11$: la media alcanza por primera vez $\text{TR} = 0.90$.
+    \item $k = 26$: la media alcanza por primera vez $\text{TR} = 0.93$.
+\end{itemize}
+A partir de $k \approx 30$ la curva se mantiene prácticamente plana (entre 0.932 y
+0.939) hasta $k = 199$, con una desviación de unos $\pm 0.02$ entre divisiones
+particulares. Además, las líneas verticales punteadas representan el valor medio de
+$k$ para lograr alcanzar los siguientes umbrales: $\tau \in \{0.90, 0.95, 0.99\}$.
+
+Los tres valores medios de $k$ que fija el criterio de varianza explicada
+(75.7, 115.5 y 172.9) caen dentro de esa meseta; es decir, la curva ya alcanza su
+nivel con $k \approx 30$ (para el cual $\text{VE}(k) = 0.78$), mientras que
+$\tau = 0.90$ exige $k \approx 76$. Además, en ningún valor de $k$ la media de
+Eigenfaces supera la línea del vecino más cercano en píxeles (0.939) en más de
+0.0003 (con $k = 199 = N - 1$ ambas coinciden, como se explica en la Discusión).
+El máximo de la curva de la media se alcanza con $k = 193$ y solo puede leerse
+como una cota optimista, pues $k$ se elegiría con las imágenes de prueba.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width = \columnwidth]{repeated_curve_n5.png}
+    \caption{Tasa de reconocimiento de diferentes métodos en función de $k$.}
+    \label{fig:curva}
+\end{figure}
+
+
+\subsection{Tamaño del Entrenamiento}
+
+La Tabla~\ref{tab:barrido} y la Fig.~\ref{fig:barrido} muestran cómo cambia el
+desempeño al variar el número de imágenes de entrenamiento por persona, con la
+siguiente configuración:
+\begin{itemize}
+    \item \textbf{Imágenes de entrenamiento:} $n_{\text{ent}} \in \{2, 3, \dots, 8\}$
+    por persona.
+    \item \textbf{Número de repeticiones:} $R = 20$ divisiones particulares por
+    cada tamaño (conjunto de semillas generadoras: $\{0, 1, \dots, 19\}$).
+    \item \textbf{Elección de $k$:} $\tau = 0.95$.
+\end{itemize}
+A partir de esa configuración se consiguieron los siguientes resultados:
+\begin{itemize}
+    \item $n_{\text{ent}} = 2$: $\text{TR} = 0.793$ (80 imágenes de entrenamiento), se
+    obtiene una TR 32 veces mayor a la del azar.
+    \item $n_{\text{ent}} = 3$: la TR supera el 0.86.
+    \item $n_{\text{ent}} = 6$: la TR supera el 0.95.
+    \item $n_{\text{ent}} = 8$: $\text{TR} = 0.978$ (320 imágenes de entrenamiento).
+\end{itemize}
+Se puede observar que Eigenfaces siempre supera y por mucho al método del azar. La
+ganancia por cada imagen adicional disminuye, pues al pasar de 2 a 3 aumenta $+0.076$,
+de 4 a 5 $+0.022$ y de 7 a 8 $+0.010$.
+
+Al momento de realizar las comparaciones debidas y la diferencia pareada entre el método
+1-NN en píxeles y Eigenfaces se obtuvieron los siguientes resultados:
+\begin{itemize}
+    \item La diferencia es positiva para $n_{\text{ent}} \leq 6$ y se anula desde
+    $n_{\text{ent}} = 7$.
+    \item $n_{\text{ent}} = 2$: la diferencia pareada es de $+0.0139 \pm 0.0107$, 1-NN
+    en píxeles supera a Eigenfaces en 17 de las 20 divisiones particulares.
+    \item $n_{\text{ent}} \in \{7, 8\}$: las medias de ambos métodos coinciden hasta el
+    tercer decimal (0.968 y 0.978).
+\end{itemize}
+El valor de $k$ ($k$ mínimo para llegar al umbral, en este caso es: $\tau = 0.95$) crece
+con el tamaño del entrenamiento (de 55 a 163), pero como fracción del máximo $N-1$ baja
+de 0.70 a 0.51.
+
+Es importante mencionar que el conjunto de imágenes de prueba se reduce al aumentar
+$n_{\text{ent}}$ (de 320 imágenes con $n_{\text{ent}} = 2$ a 80 con
+$n_{\text{ent}} = 8$); por tanto, las filas de la tabla no se evalúan sobre las mismas
+imágenes, además aumenta el peso de una sola imagen de prueba conforme va creciendo
+$n_{\text{ent}}$ (0.0125 con $n_{\text{ent}} = 8$). Esto explica en parte que la
+desviación estándar no disminuya de forma monótona (0.014 con $n_{\text{ent}} = 7$ y
+0.019 con 8).
+
+En la Fig.~\ref{fig:barrido}, el método de Eigenfaces es representado por la media
+$\pm$ desviación estándar de 20 divisiones particulares con $\tau = 0.95$ (línea azul)
+y el 1-NN en píxeles (línea naranja discontinua). Además, en la Tabla~\ref{tab:barrido},
+la última columna representa la comparación entre el método 1-NN en píxeles y Eigenfaces
+(gana 1-NN en píxeles, empatan, gana Eigenfaces).
+
+\begin{table*}[t]
+    \caption{Efecto del número de imágenes de entrenamiento por persona ($\tau = 0.95$, $R = 20$)\\
+    media $\pm$ desviación estándar sobre las 20 divisiones.
+    $\Delta = \text{TR}^{\text{pix}} - \text{TR}^{\text{eig}}$.}
+    \label{tab:barrido}
+    \centering
+    \begin{tabular}{ccccccc}
+        \hline
+        $n_{\text{ent}}$ & $N$ (ent. / prueba) & $k$ & TR Eigenfaces & TR píxeles & $\Delta$ & Divisiones (píx. / igual / eig.) \\
+        \hline
+        2 & 80 / 320 & $55.2 \pm 0.8$ & $0.793 \pm 0.034$ & $0.807 \pm 0.029$ & $+0.0139 \pm 0.0107$ & 17 / 0 / 3 \\
+        3 & 120 / 280 & $77.0 \pm 0.9$ & $0.869 \pm 0.029$ & $0.879 \pm 0.025$ & $+0.0102 \pm 0.0085$ & 17 / 1 / 2 \\
+        4 & 160 / 240 & $97.2 \pm 0.6$ & $0.911 \pm 0.023$ & $0.918 \pm 0.021$ & $+0.0071 \pm 0.0074$ & 14 / 5 / 1 \\
+        5 & 200 / 200 & $115.5 \pm 0.8$ & $0.933 \pm 0.022$ & $0.939 \pm 0.021$ & $+0.0052 \pm 0.0055$ & 13 / 6 / 1 \\
+        6 & 240 / 160 & $132.3 \pm 0.7$ & $0.953 \pm 0.021$ & $0.955 \pm 0.021$ & $+0.0022 \pm 0.0047$ & 8 / 10 / 2 \\
+        7 & 280 / 120 & $148.2 \pm 0.8$ & $0.968 \pm 0.014$ & $0.968 \pm 0.014$ & $-0.0004 \pm 0.0033$ & 1 / 17 / 2 \\
+        8 & 320 / 80 & $162.9 \pm 0.7$ & $0.978 \pm 0.019$ & $0.978 \pm 0.020$ & $0.0000 \pm 0.0041$ & 1 / 18 / 1 \\
+        \hline
+    \end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width = \columnwidth]{sweep_train_size.png}
+    \caption{Tasa de reconocimiento en función del número de imágenes de entrenamiento
+    por persona.}
+    \label{fig:barrido}
+\end{figure}
+
+
+\subsection{Costo Computacional}
+
+Los tiempos dependen del equipo y de su estado; por tanto, solo se interpretan como
+órdenes de magnitud. En la división principal ($n_{\text{ent}} = 5$, 20 divisiones),
+la ejecución registrada en \texttt{code/results/} dio lo siguiente:
+\begin{itemize}
+    \item \textbf{Ajuste del modelo:} $0.24 \pm 0.22$ s.
+    \item \textbf{Reconocimiento de una imagen:} 0.025 ms con Eigenfaces y 0.045 ms con
+    el 1-NN en píxeles.
+    \item \textbf{Cociente entre ambos:} el 1-NN en píxeles tardó 1.8 veces más que
+    Eigenfaces.
+\end{itemize}
+
+Esta ventaja modesta se explica contando operaciones. Para el método de Eigenfaces,
+reconocer una imagen requiere proyectarla (aproximadamente $kd$ multiplicaciones, con
+$d = 10304$) y compararla con las $N$ coordenadas de entrenamiento ($Nk$), mientras
+que para el método de 1-NN en píxeles se requiere $Nd$ operaciones. Con $N = 200$ y
+$k = 115.5$ resultan $1.2 \times 10^6$ y $2.1 \times 10^6$ operaciones (respectivamente),
+un cociente de 1.7 (1.8 medido en la división principal); mientras que para los tamaños
+del barrido (Tabla~\ref{tab:costo}) ese cociente teórico va de 1.4 a 1.9, pero en ese
+barrido no se midió el tiempo de reconocimiento.
+
+Como $kd$ no depende de $N$, la ventaja crecería con conjuntos de fotos mucho mayores
+(el cociente tiende a $d/k \approx 90$ cuando $N \gg k$), pero esto no se midió en este
+trabajo. En cambio, la reducción de dimensión de cada imagen almacenada sí es grande:
+se pasa de 10304 valores a 76, 116 o 173 según $\tau$; es decir, entre 60 y 136 veces
+menos.
+
+En la Tabla~\ref{tab:costo}, el $k$ en mención es el valor medio de la
+Tabla~\ref{tab:barrido}; además las columnas 4 y 5 representan las complejidades antes
+mencionadas (en base a las operaciones): Eigenfaces: $kd + Nk$ y píxeles: $Nd$; por
+último la columna 6 representa el cociente 1-NN en píxeles entre Eigenfaces.
+
+\begin{table*}[t]
+    \caption{Operaciones aproximadas para reconocer una imagen de prueba ($d = 10304$, $\tau = 0.95$) \\
+    el cociente es píxeles entre Eigenfaces.}
+    \label{tab:costo}
+    \centering
+    \begin{tabular}{cccccc}
+        \hline
+        $n_{\text{ent}}$ & $N$ & $k$ & Eigenfaces ($\times 10^6$) & Píxeles ($\times 10^6$) & Cociente \\
+        \hline
+        2 & 80 & 55.2 & 0.573 & 0.824 & 1.44 \\
+        3 & 120 & 77.0 & 0.803 & 1.236 & 1.54 \\
+        4 & 160 & 97.2 & 1.017 & 1.649 & 1.62 \\
+        5 & 200 & 115.5 & 1.213 & 2.061 & 1.70 \\
+        6 & 240 & 132.3 & 1.395 & 2.473 & 1.77 \\
+        7 & 280 & 148.2 & 1.569 & 2.885 & 1.84 \\
+        8 & 320 & 162.9 & 1.731 & 3.297 & 1.91 \\
+        \hline
+    \end{tabular}
+\end{table*}
+
+
+\subsection{Discusión}
+
+\begin{itemize}
+    \item \textbf{Exactitud frente a dimensión.} Con $\tau \geq 0.90$ y
+    $n_{\text{ent}} = 5$, Eigenfaces (TR de 0.933 -- 0.937) queda apenas por debajo
+    del 1-NN en píxeles (TR de 0.939) usando entre 60 y 136 veces menos coordenadas por
+    imagen. La diferencia pareada es pequeña (alrededor de una imagen de 200 con
+    $\tau = 0.95$), favorece a los píxeles con entrenamientos pequeños y desaparece
+    desde siete imágenes por persona.
+
+    \item \textbf{Por qué ambas curvas se juntan.} Sea $S$ el subespacio generado
+    por todas las eigenfaces, siendo así que S contiene a todas las imágenes de
+    entrenamiento centradas $\tilde{\mathbf{x}}_t$. Una imagen de prueba centrada
+    $\tilde{\mathbf{z}}$ se descompone en
+    $\tilde{\mathbf{z}} = \hat{\mathbf{z}} + \mathbf{e}$, donde $\hat{\mathbf{z}}$ es
+    la parte de la imagen que está en $S$ (lo que Eigenfaces
+    conserva) y $\mathbf{e}$ es la parte perpendicular a $S$ (lo que descarta). Como
+    $\tilde{\mathbf{x}}_t$ está en $S$, la diferencia
+    $\hat{\mathbf{z}} - \tilde{\mathbf{x}}_t$ también está en $S$ y es perpendicular a
+    $\mathbf{e}$; por Pitágoras,
+    \[
+    \|\tilde{\mathbf{z}} - \tilde{\mathbf{x}}_t\|^2 =
+    \|\hat{\mathbf{z}} - \tilde{\mathbf{x}}_t\|^2 + \|\mathbf{e}\|^2 .
+    \]
+    Es decir, la distancia en píxeles es la distancia dentro de $S$ (la que ve
+    Eigenfaces con las $r$ componentes) más un término $\|\mathbf{e}\|^2$ que es el
+    mismo para todas las imágenes de entrenamiento. Sumar la misma cantidad a todas
+    las distancias no cambia cuál es la menor, así que con $k = r$ el vecino más
+    cercano es el mismo que en píxeles; por eso, la curva termina exactamente en la
+    línea de píxeles (0.939 con $k = 199$) y, en promedio, ninguna elección de $k$ la
+    supera de forma apreciable. La ventaja de Eigenfaces es la compresión, no la
+    exactitud.
+
+    \item \textbf{La varianza explicada no mide discriminación.} $\text{VE}(k)$
+    mide qué tan bien se reconstruyen las imágenes de entrenamiento. La TR satura con
+    $k \approx 30$ ($\text{VE} = 0.78$), mientras que $\tau = 0.90$ exige $k \approx 76$.
+    El criterio de $\tau$ es válido porque no usa las imágenes de prueba, pero en
+    estos datos elige más componentes de las necesarias para reconocer.
+
+    \item \textbf{Pocos datos.} La expectativa planteada en la introducción se
+    cumple en el sentido de que Eigenfaces opera con pocas imágenes. Por ejemplo, con
+    80 imágenes de entrenamiento (dos por persona) se alcanza una TR de 0.793, con 200
+    se alcanza 0.933 y con 320, 0.978; además, se observa que la TR sigue mejorando de
+    forma apreciable al agregar imágenes de entrenamiento.
+
+    \item \textbf{Limitaciones.} La base es pequeña (40 personas, 400 imágenes) y
+    se tomó en condiciones controladas. Además, las 20 divisiones reutilizan las mismas 
+    imágenes; por tanto, las desviaciones no son intervalos de confianza y los conteos
+    de divisiones son descriptivos. Además se usó un único clasificador
+    (1-NN euclidiano) y un único criterio para elegir $k$; es decir, no se comparó
+    con otros métodos bajo el mismo protocolo. También es importante mencionar que el
+    sistema no rechaza rostros desconocidos; y los tiempos se midieron en un único
+    equipo y en una única ejecución registrada.
+\end{itemize}
