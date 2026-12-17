@@ -1,0 +1,33 @@
+\section{Conclusions}
+
+Se implementó un sistema de reconocimiento facial basado en Eigenfaces (SVD económica
+de la matriz de rostros centrados) y se evaluó sobre la AT\&T Database of Faces con 
+un sistema reproducible (semillas particulares, 20 divisiones por configuración
+y pruebas automáticas de los resultados teóricos). Los resultados principales son:
+\begin{itemize}
+    \item \textbf{Reconocimiento.} Con cinco imágenes de entrenamiento por persona,
+    Eigenfaces alcanzó una tasa de reconocimiento de 0.933 a 0.937 (desviación
+    0.022) según $\tau$, frente a 0.939 (0.021) del 1-NN en píxeles y 0.025 del azar.
+    \item \textbf{Reducción de dimensión.} Esos resultados se obtuvieron con 76 a 173
+    coordenadas por imagen en lugar de 10304; es decir, entre 60 y 136 veces menos.
+    \item \textbf{Elección de $k$.} La tasa de reconocimiento satura con
+    $k \approx 30$, donde la varianza explicada es 0.78; el criterio de varianza
+    explicada ($\tau \geq 0.90$) elige más componentes de las necesarias para
+    reconocer, aunque sin usar las imágenes de prueba.
+    \item \textbf{Comparación con los píxeles.} La diferencia pareada es pequeña
+    ($+0.0052 \pm 0.0055$ con $\tau = 0.95$ y cinco imágenes por persona, cerca de una
+    imagen de 200), favorece al método de 1-NN en píxeles con entrenamientos pequeños
+    y desaparece desde siete imágenes por persona. Con $k$ igual al rango máximo ambos
+    métodos coinciden por construcción, por lo que la ventaja de Eigenfaces es la
+    compresión y no la exactitud.
+    \item \textbf{Pocos datos.} Con dos imágenes por persona se obtuvo una tasa de
+    reconocimiento de 0.793; con cinco, 0.933; y con ocho, 0.978.
+    \item \textbf{Costo.} En la ejecución registrada, el reconocimiento por imagen con
+    Eigenfaces tardó 0.025 ms frente a 0.045 ms del vecino más cercano en píxeles con
+    200 imágenes de entrenamiento (1.8 veces menos), una ventaja modesta que el conteo
+    de operaciones explica (cociente teórico de 1.7); los tiempos dependen del equipo
+    y se interpretan como órdenes de magnitud.
+\end{itemize}
+Estos resultados se limitan a una base pequeña, en condiciones controladas y con un
+único clasificador; no permiten afirmar nada sobre el desempeño relativo frente a
+métodos modernos.
