@@ -1,0 +1,34 @@
+\section{Future Work}
+
+Se proponen las siguientes líneas de continuación:
+\begin{itemize}
+    \item \textbf{Bases más exigentes.} Evaluar con bases que incluyan más personas y
+    variaciones fuertes de pose, iluminación y oclusión, y evaluar la sensibilidad a
+    la alineación de las imágenes.
+    \item \textbf{Distancia coseno.} Cambiar, dentro del clasificador del vecino más
+    cercano, la distancia euclidiana por la distancia coseno (que compara solo la
+    dirección de los vectores) y comparar ambas sobre las mismas coordenadas de
+    Eigenfaces, con las mismas divisiones, semillas y valores de $\tau$.
+    \item \textbf{Distancia ponderada.} Dar el mismo peso a todas las direcciones de
+    Eigenfaces dividiendo cada coordenada entre su valor singular; pues, en la
+    distancia euclidiana dominan las primeras direcciones, que son las de mayor
+    variación.
+    \item \textbf{Fisherfaces.} Elegir las direcciones que mejor separan a unas
+    personas de otras (usando quién es quién en el entrenamiento) en lugar de las
+    de mayor variación total.
+    \item \textbf{Vecino más cercano con $k > 1$.} Decidir la identidad por voto
+    mayoritario entre los $k$ vecinos más cercanos en lugar de usar solo el primero.
+    \item \textbf{Rechazo de rostros desconocidos.} Añadir un umbral sobre la distancia
+    al subespacio de rostros para rechazar identidades ausentes de la base.
+    \item \textbf{Comparación bajo el mismo protocolo.} Contrastar Eigenfaces con un
+    método basado en redes neuronales usando las mismas divisiones y métricas.
+    \item \textbf{Inferencia estadística.} Aplicar una prueba que tenga en cuenta que
+    las divisiones comparten imágenes (por ejemplo, la corrección de Nadeau y Bengio
+    a la prueba $t$) para decidir si la diferencia entre dos métodos supera la
+    variación por azar.
+    \item \textbf{Galerías grandes.} Medir el tiempo de reconocimiento con muchas más
+    imágenes de entrenamiento, donde el conteo de operaciones predice una ventaja
+    mayor de Eigenfaces, y usar versiones de la SVD pensadas para muchas imágenes: la
+    aleatorizada, que aproxima solo las primeras $k$ direcciones, y la incremental,
+    que actualiza la descomposición al añadir imágenes.
+\end{itemize}
