@@ -29,22 +29,29 @@
 Los sistemas de reconocimiento facial modernos basados en redes neuronales presentan
 limitaciones de interpretación matemática y suelen requerir grandes volúmenes de datos
 y de cómputo para su entrenamiento.
-En el presente trabajo, se propone un sistema de reconocimiento facial basado en el algoritmo 
-de Eigenfaces, desarrollado por Turk y Pentland (1991), haciendo uso de Principal Component 
-Analysis (PCA) a través de la Singular Value Decomposition (SVD).
-La implementación se realizará en Python haciendo uso exclusivo de NumPy, evitando bibliotecas 
-de alto nivel, con el fin de exponer la estructura algebraica del reconocimiento de patrones faciales.
-Se emplea la base de datos AT\&T Database of Faces para la evaluación del sistema.
-El sistema representa cada imagen como un vector en un espacio de alta dimensión, 
-calcula el ``rostro promedio'' y centra los datos para luego aplicar SVD sobre la 
-matriz de rostros centrados, obteniendo las componentes principales denominadas eigenfaces, 
-que capturan las direcciones de máxima varianza.
-Un ``rostro nuevo'' es reconocido proyectándolo al subespacio reducido y calculando 
-su distancia euclidiana respecto a los rostros de la base de datos.
-Se evalúa la tasa de reconocimiento en función del número de componentes principales 
-retenidas $k$, analizando el equilibrio entre precisión y reducción dimensional.
-Se espera demostrar que un sistema matemáticamente interpretable y computacionalmente 
-ligero puede alcanzar tasas de reconocimiento aceptables sobre la base de datos.
+En el presente trabajo se implementó un sistema de reconocimiento facial basado en el
+algoritmo de Eigenfaces, desarrollado por Turk y Pentland (1991), haciendo uso de
+Principal Component Analysis (PCA) a través de la Singular Value Decomposition (SVD).
+El sistema se desarrolló en Python haciendo uso casi exclusivo de NumPy, evitando
+bibliotecas de alto nivel, con el fin de exponer la estructura algebraica del
+reconocimiento (Matplotlib solo para las figuras y Pytest para las pruebas).
+Se emplea la base de datos AT\&T Database of Faces, de 40 personas y 400 imágenes, para
+la evaluación del sistema.
+Cada imagen se representa como un vector, se calcula el ``rostro promedio'', se centran
+los datos y se aplica la SVD económica a la matriz de rostros centrados para obtener las
+componentes principales denominadas eigenfaces; un rostro nuevo se reconoce proyectándolo
+al subespacio reducido y buscando su vecino más cercano euclidiano. El número de
+componentes $k$ se fija con un umbral $\tau$ de varianza explicada calculado solo con el
+entrenamiento.
+Con cinco imágenes de entrenamiento por persona y 20 divisiones aleatorias, Eigenfaces
+con $\tau \in \{0.90, 0.95, 0.99\}$ alcanzó una tasa de reconocimiento de 0.933 a 0.937
+usando entre 76 y 173 coordenadas en lugar de 10304 (píxeles), frente a 0.939 del 1-NN
+en píxeles y 0.025 del azar. La diferencia pareada con el método de 1-NN en píxeles fue
+pequeña y se anuló desde siete imágenes por persona; además, con todas las componentes
+ambos métodos coinciden por construcción. Con solo dos imágenes de entrenamiento por
+persona se obtuvo 0.793.
+Los resultados se limitan a una base pequeña en condiciones controladas, y la ventaja
+en tiempo de reconocimiento fue modesta con 200 imágenes de entrenamiento.
 \end{abstract}
 
 \begin{IEEEkeywords}
