@@ -1,0 +1,25 @@
+Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/cosine_curve_n5.csv
+Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/cosine_summary_n5.csv
+Guardado: /home/qndrvs/proyectos/eigenfaces/code/results/cosine_curve_n5.png
+
+==================== DISTANCIA COSENO FRENTE A EUCLÍDEA ====================
+Eigenfaces con k elegido por varianza explicada (media ± desviación estándar).
+DATOS DE EJECUCIÓN:
+- Total de divisiones: 20
+- División aleatoria : 5 imágenes de entrenamiento y 5 imágenes de prueba (por persona)
+- Semillas           : 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+- Resultados         :
+    * tau = 0.90: euclídea 0.935 ± 0.022 y coseno 0.939 ± 0.019
+    * tau = 0.95: euclídea 0.933 ± 0.022 y coseno 0.939 ± 0.021
+    * tau = 0.99: euclídea 0.937 ± 0.022 y coseno 0.941 ± 0.019
+
+DIFERENCIA PAREADA (coseno - euclídea):
+Se refiere a la diferencia entre las medias de la tasa de reconocimiento de los métodos en mención.
+Los datos presentados son en relación al conjunto de las diferencias pareadas para cada división en particular.
+- Formato de Salida   :
+    * tau = <valor>: media ± desviación estándar (coseno es mejor, son iguales, euclídea es mejor)
+- Repeticiones totales: 20
+- Resultados:
+    * tau = 0.90: +0.0040 ± 0.0138 (11, 5, 4)
+    * tau = 0.95: +0.0055 ± 0.0134 (12, 1, 7)
+    * tau = 0.99: +0.0035 ± 0.0125 (12, 1, 7)

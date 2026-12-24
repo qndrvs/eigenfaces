@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from eigenfaces.data import load_dataset
-from eigenfaces.evaluation import (accuracy_vs_k, chance_accuracy, choose_k_by_variance, evaluate_split, pixel_nn_accuracy, repeated_evaluation, summarize)
+from eigenfaces.evaluation import (accuracy_vs_k, chance_accuracy, choose_k_by_variance, evaluate_split, pixel_nn_accuracy, repeated_evaluation, summarize, accuracy_vs_k_cosine, paired_gap)
 from eigenfaces.model import Eigenfaces
 
 def test_accuracy_vs_k_matches_brute_force():
@@ -126,3 +126,39 @@ def test_summarize_paired_gap_between_pixels_and_eigenfaces():
     assert s["gap_tau"][0.95][0] == pytest.approx(gap.mean())
     assert s["gap_tau"][0.95][1] == pytest.approx(gap.std(ddof=1))
     assert s["wins_tau"][0.95] == (2, 1, 1)          # píxeles mejor, igual, Eigenfaces mejor
+
+def test_accuracy_vs_k_cosine_matches_brute_force():
+    rng = np.random.default_rng(1)
+    train = rng.normal(size=(20, 6))
+    ytr = np.repeat(np.arange(5), 4)
+    test = rng.normal(size=(15, 6))
+    yte = rng.integers(0, 5, size=15)
+    acc = accuracy_vs_k_cosine(train, ytr, test, yte)
+    assert acc.shape == (6,)
+    for k in range(1, 7):
+        def cosine(u, v):
+            return float(u @ v / (np.linalg.norm(u) * np.linalg.norm(v)))
+        pred = np.array([ytr[np.argmax([cosine(t[:k], x[:k]) for x in train])] for t in test])
+        assert acc[k - 1] == pytest.approx(np.mean(pred == yte))
+
+
+def test_cosine_with_all_components_equals_cosine_on_centered_pixels(tiny_dataset_dir):
+    """Con k = r el vecino más cercano por coseno coincide con el de los píxeles centrados (Pitágoras)."""
+    from eigenfaces.data import stratified_split
+    from eigenfaces.model import Eigenfaces
+    X, labels, _ = load_dataset(tiny_dataset_dir, n_people=5, n_per_person=6)
+    tr, te = stratified_split(labels, 3, np.random.default_rng(0))
+    model = Eigenfaces().fit(X[tr], labels[tr])
+    acc = accuracy_vs_k_cosine(model.train_coords_, labels[tr], model.transform(X[te]), labels[te])
+    xtr, xte = X[tr] - model.mean_, X[te] - model.mean_
+    sim = (xte @ xtr.T) / (np.linalg.norm(xte, axis=1)[:, None] * np.linalg.norm(xtr, axis=1)[None, :])
+    assert acc[-1] == pytest.approx(np.mean(labels[tr][np.argmax(sim, axis=1)] == labels[te]))
+
+
+def test_paired_gap_sign_std_and_counts():
+    a = np.array([0.9, 0.8, 0.7, 0.6, 0.1 + 0.2])
+    b = np.array([0.8, 0.8, 0.9, 0.5, 0.3])      # a - b: +0.1, 0, -0.2, +0.1 y un empate con ruido de coma flotante
+    mean, std, wins = paired_gap(a, b)
+    assert mean == pytest.approx(np.mean(a - b))
+    assert std == pytest.approx(np.std(a - b, ddof=1))
+    assert wins == (2, 2, 1)                     # gana a, empatan, gana b

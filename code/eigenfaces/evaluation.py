@@ -247,3 +247,66 @@ def summarize(results: list[dict]) -> dict:
         "predict_time": ms([r["predict_time"] for r in results]),
         "pixel_time": ms([r["pixel_time"] for r in results])
     }
+
+
+def accuracy_vs_k_cosine(train_coords: np.ndarray, train_labels: np.ndarray, test_coords: np.ndarray, test_labels: np.ndarray) -> np.ndarray:
+    """
+    Tasa de reconocimiento para k = 1, ..., r con la distancia coseno, acumulada en una sola pasada.
+    La similitud coseno entre dos vectores es <u, v> / (||u|| ||v||); el vecino más cercano es el de mayor similitud.
+    Para cada k, el producto escalar y las normas solo usan las primeras k coordenadas.
+
+    Parameters
+    ----------
+    train_coords : np.ndarray
+        Matriz en la cual cada fila representa una imagen de entrenamiento y la columna i representa la coordenada de la eigenface i.
+    train_labels : np.ndarray
+        Vector en el cual la coordenada i representa la imagen i de train_coords (fila i).
+    test_coords : np.ndarray
+        Matriz en la cual cada fila representa una imagen de prueba y la columna i representa la coordenada de la eigenface i.
+    test_labels : np.ndarray
+        Vector en el cual la coordenada i representa la imagen i de test_coords (fila i).
+
+    Returns
+    -------
+    acc : np.ndarray
+        Vector con la tasa de reconocimiento con cada número de eigenfaces.
+        Coordenada i: tasa de reconocimiento con i+1 eigenfaces.
+    """
+    n_test, r = test_coords.shape
+    dot: np.ndarray = np.zeros((n_test, train_coords.shape[0]))
+    sq_test: np.ndarray = np.zeros(n_test)
+    sq_train: np.ndarray = np.zeros(train_coords.shape[0])
+    acc: np.ndarray = np.empty(r)
+    for i in range(r):
+        a: np.ndarray = test_coords[:, i]
+        b: np.ndarray = train_coords[:, i]
+        dot += a[:, None] * b[None, :]
+        sq_test += a * a
+        sq_train += b * b
+        sim: np.ndarray = dot / (np.sqrt(sq_test)[:, None] * np.sqrt(sq_train)[None, :] + 1e-300)
+        pred: np.ndarray = train_labels[np.argmax(sim, axis = 1)]
+        acc[i] = np.mean(pred == test_labels)
+    return acc
+
+
+def paired_gap(a: np.ndarray, b: np.ndarray) -> tuple[float, float, tuple[int, int, int]]:
+    """
+    Diferencia pareada a - b entre dos métodos evaluados en las mismas divisiones.
+
+    Parameters
+    ----------
+    a : np.ndarray
+        Tasa de reconocimiento del primer método en cada división.
+    b : np.ndarray
+        Tasa de reconocimiento del segundo método en las mismas divisiones (mismo orden).
+
+    Returns
+    -------
+    tuple[float, float, tuple[int, int, int]]
+        Media y desviación estándar muestral (ddof = 1) de a - b, y el número de divisiones en que gana a, empatan
+        (diferencia menor que 1e-12 en valor absoluto) y gana b.
+    """
+    d: np.ndarray = np.asarray(a, dtype = float) - np.asarray(b, dtype = float)
+    std: float = float(np.std(d, ddof = 1)) if len(d) > 1 else 0.0
+    wins: tuple[int, int, int] = (int((d > 1e-12).sum()), int((np.abs(d) <= 1e-12).sum()), int((d < -1e-12).sum()))
+    return float(np.mean(d)), std, wins

@@ -34,6 +34,10 @@ echo "Ejecutando 'experiments.run_sweep.py'..."
 python -m experiments.run_sweep --repeats 20 --seed 0 2>&1 | tee results/log_sweep.txt
 
 echo ""
+echo "Ejecutando 'experiments.run_cosine.py'..."
+python -m experiments.run_cosine --n-train 5 --repeats 20 --seed 0 2>&1 | tee results/log_cosine.txt
+
+echo ""
 echo ""
 echo ""
 echo "===== EJECUCIÓN TOTAL EXITOSA ====="
