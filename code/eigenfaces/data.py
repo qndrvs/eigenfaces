@@ -168,7 +168,7 @@ def stratified_split(labels: np.ndarray, n_train: int, rng: np.random.Generator,
 
     for person in np.unique(labels):
         idx = np.where(labels == person)[0]
-        if not 0 < n_train < len(idx):  raise ValueError(f"'n_train inválido para {len(idx)} imágenes de la persona {person}: {n_train}")
+        if not 0 < n_train < len(idx):  raise ValueError(f"'n_train' inválido para {len(idx)} imágenes de la persona {person}: {n_train}")
         
         perm = rng.permutation(idx)
         train_idx.append(perm[:n_train])
