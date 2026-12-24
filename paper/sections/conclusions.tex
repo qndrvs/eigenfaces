@@ -20,6 +20,10 @@ y pruebas automáticas de los resultados teóricos). Los resultados principales 
     y desaparece desde siete imágenes por persona. Con $k$ igual al rango máximo ambos
     métodos coinciden por construcción, por lo que la ventaja de Eigenfaces es la
     compresión y no la exactitud.
+    \item \textbf{Distancia coseno.} Sustituir la distancia euclidiana por la coseno
+    cambió la tasa de reconocimiento en alrededor de una imagen de 200 en promedio
+    (de $+0.0035$ a $+0.0055$ según $\tau$), menos que la variación entre divisiones;
+    con pocas componentes el coseno es peor.
     \item \textbf{Pocos datos.} Con dos imágenes por persona se obtuvo una tasa de
     reconocimiento de 0.793; con cinco, 0.933; y con ocho, 0.978.
     \item \textbf{Costo.} En la ejecución registrada, el reconocimiento por imagen con

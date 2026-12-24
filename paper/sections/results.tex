@@ -219,6 +219,65 @@ la última columna representa la comparación entre el método 1-NN en píxeles 
 \end{figure}
 
 
+\subsection{Distancia Coseno}
+
+La Tabla~\ref{tab:coseno} y la Fig.~\ref{fig:coseno} comparan la distancia coseno con
+la euclidiana sobre las mismas coordenadas de Eigenfaces, con la siguiente
+configuración:
+\begin{itemize}
+    \item \textbf{Imágenes de entrenamiento:} $n_{\text{ent}} = 5$ imágenes de
+    entrenamiento por persona.
+    \item \textbf{Número de repeticiones:} $R = 20$ divisiones particulares (conjunto
+    de semillas generadoras: $\{0, 1, \dots, 19\}$), las mismas que en la división
+    principal.
+    \item \textbf{Elección de $k$:} $\tau \in \{0.90, 0.95, 0.99\}$.
+\end{itemize}
+A partir de esa configuración se consiguieron los siguientes resultados:
+\begin{itemize}
+    \item La TR con la distancia coseno es de 0.939 a 0.941 según $\tau$, frente a
+    0.933--0.937 de la euclidiana.
+    \item La diferencia pareada media es de $+0.0035$ a $+0.0055$ (alrededor de una
+    imagen de 200), con una desviación de 0.012 a 0.014 entre divisiones, mayor que la
+    propia diferencia. Con $\tau = 0.95$, el coseno gana en 12 divisiones, empata en 1
+    y pierde en 7.
+    \item Con pocas componentes el coseno es peor: $\text{TR} = 0.031$ con $k = 1$
+    (frente a 0.116), 0.185 con $k = 2$ (frente a 0.395) y 0.728 con $k = 5$ (frente
+    a 0.786). Con un solo número por imagen, el coseno solo conserva su signo.
+    \item Desde $k \approx 10$ ambas curvas son prácticamente iguales; con
+    $k \geq 30$ la media del coseno se mantiene entre 0.938 y 0.942 (la de la
+    euclidiana, entre 0.932 y 0.939), y con $k = 199$ es de 0.942 frente a 0.939.
+\end{itemize}
+Con todas las componentes ($k = r$), el vecino más cercano por coseno en las
+coordenadas de Eigenfaces coincide con el obtenido por coseno sobre los píxeles
+centrados, por el mismo argumento de Pitágoras de la Discusión.
+
+\begin{table*}[t]
+    \caption{Distancia coseno frente a euclidiana sobre las mismas coordenadas de
+    Eigenfaces ($n_{\text{ent}} = 5$, $R = 20$) \\
+    media $\pm$ desviación estándar sobre las 20 divisiones.
+    $\Delta = \text{TR}^{\cos} - \text{TR}^{\text{euc}}$.}
+    \label{tab:coseno}
+    \centering
+    \begin{tabular}{ccccc}
+        \hline
+        $\tau$ & TR euclidiana & TR coseno & $\Delta$ & Divisiones (coseno / igual / euc.) \\
+        \hline
+        0.90 & $0.935 \pm 0.022$ & $0.939 \pm 0.019$ & $+0.0040 \pm 0.0138$ & 11 / 5 / 4 \\
+        0.95 & $0.933 \pm 0.022$ & $0.939 \pm 0.021$ & $+0.0055 \pm 0.0134$ & 12 / 1 / 7 \\
+        0.99 & $0.937 \pm 0.022$ & $0.941 \pm 0.019$ & $+0.0035 \pm 0.0125$ & 12 / 1 / 7 \\
+        \hline
+    \end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width = \columnwidth]{cosine_curve_n5.png}
+    \caption{Tasa de reconocimiento de Eigenfaces en función de $k$ con las distancias
+    euclidiana y coseno.}
+    \label{fig:coseno}
+\end{figure}
+
+
 \subsection{Costo Computacional}
 
 Los tiempos dependen del equipo y de su estado; por tanto, solo se interpretan como
@@ -312,6 +371,13 @@ mencionadas (en base a las operaciones): Eigenfaces: $kd + Nk$ y píxeles: $Nd$;
     El criterio de $\tau$ es válido porque no usa las imágenes de prueba, pero en
     estos datos elige más componentes de las necesarias para reconocer.
 
+    \item \textbf{Distancia coseno.} Cambiar la distancia no modificó de forma apreciable
+    el desempeño: con $k$ elegido por $\tau$, la diferencia pareada es de alrededor de
+    una imagen de 200 y menor que la variación entre divisiones, por lo que no se afirma
+    que una distancia sea mejor que la otra. Con pocas componentes el coseno es peor,
+    pues con una sola coordenada solo conserva su signo, y con todas las componentes
+    coincide con el coseno en los píxeles centrados.
+
     \item \textbf{Pocos datos.} La expectativa planteada en la introducción se
     cumple en el sentido de que Eigenfaces opera con pocas imágenes. Por ejemplo, con
     80 imágenes de entrenamiento (dos por persona) se alcanza una TR de 0.793, con 200
@@ -321,9 +387,10 @@ mencionadas (en base a las operaciones): Eigenfaces: $kd + Nk$ y píxeles: $Nd$;
     \item \textbf{Limitaciones.} La base es pequeña (40 personas, 400 imágenes) y
     se tomó en condiciones controladas. Además, las 20 divisiones reutilizan las mismas 
     imágenes; por tanto, las desviaciones no son intervalos de confianza y los conteos
-    de divisiones son descriptivos. Además se usó un único clasificador
-    (1-NN euclidiano) y un único criterio para elegir $k$; es decir, no se comparó
-    con otros métodos bajo el mismo protocolo. También es importante mencionar que el
+    de divisiones son descriptivos. Además, se usó un único
+    clasificador (1-NN), con las distancias euclidiana y coseno, y un único criterio
+    para elegir $k$; no se comparó con métodos de otro tipo, como las redes
+    neuronales. También es importante mencionar que el
     sistema no rechaza rostros desconocidos; y los tiempos se midieron en un único
     equipo y en una única ejecución registrada.
 \end{itemize}

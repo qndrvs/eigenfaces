@@ -98,6 +98,18 @@ divisiones distintas, una división ``fácil'' podría favorecer a un método en
 y la comparación dejaría de ser confiable. Al igual que la desviación de cada método,
 no es un intervalo de confianza.
 
+\textbf{Distancia coseno.} Además de la distancia euclidiana, se evalúa la distancia
+coseno entre coordenadas:
+\[
+d_{\cos}(\mathbf{y}, \mathbf{y}_j) = 1 -
+\frac{\langle \mathbf{y}, \mathbf{y}_j \rangle}{\|\mathbf{y}\|\,\|\mathbf{y}_j\|}
+\]
+La distancia coseno solo compara la dirección de los vectores y no su longitud. El
+clasificador es el mismo (vecino más cercano) y se usan las mismas divisiones, semillas
+y valores de $\tau$; con $k$ componentes, el producto escalar y las normas usan las
+primeras $k$ coordenadas. La diferencia pareada se define aquí como
+$\text{TR}^{\cos} - \text{TR}^{\text{euc}}$, positiva cuando gana el coseno.
+
 Se reporta también el tiempo de cómputo. El tiempo de ajuste corresponde a
 \texttt{fit} (media, SVD y entrenamiento). El tiempo de reconocimiento es el promedio
 por imagen; es decir, el tiempo que toma reconocer todas las $40\,(10 - n_{\text{ent}})$
