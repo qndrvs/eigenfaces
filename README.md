@@ -10,6 +10,8 @@ Proyecto realizado para ACECOM - Área de IA (UNI, Perú).
 |---------|--------|
 | E1      | ✅     |
 | E2      | ✅     |
+| EF      | ✅     |
+
 - **E1:** paper con abstract, introduction, theoretical framework y methodology (`paper/`).
 - **E2:** código base y resultados preliminares (`code/`).
 - **EF:** código final (`code/`), resultados completos (`code/results/`) y paper final
