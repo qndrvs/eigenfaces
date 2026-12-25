@@ -60,6 +60,7 @@ eigenfaces/
 
 ## Documentación
 
+- [Informe final (PDF)](paper/main.pdf)
 - [Manual de usuario](docs/user_manual.md): instalación, ejecución y lectura de resultados.
 - [Documentación de la implementación](docs/implementation.md): módulos, decisiones
 técnicas, pruebas y reproducibilidad.
