@@ -92,6 +92,15 @@ Harter, «Parameterisation of a stochastic model for human face identification»
 Las figuras `code/results/mean_and_samples.png` y `code/results/reconstructions.png`
 incluyen imágenes de la AT&T Database of Faces (AT&T Laboratories Cambridge).
 
+## Demostración
+
+Reconoce una foto de prueba de la división principal (semilla 0, $\tau = 0.95$) y guarda
+una imagen con la cara más cercana. Desde `code/`:
+
+```bash
+python demo.py --persona 1 --foto 1
+```
+
 ## Ejecución
 
 **Todos los experimentos a la vez.** (pruebas, figuras y experimentos; es lo que reproduce
